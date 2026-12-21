@@ -668,8 +668,8 @@ h4,
 
   .sth-cue--f1 { top: 5%; left: 5%; right: auto; }
   .sth-cue--f2 { top: 13%; right: 4%; left: auto; }
-  .sth-cue--r1 { top: 4%; left: 5%; right: auto; bottom: auto; }
-  .sth-cue--r2 { top: 4%; left: auto; right: 4%; bottom: auto; }
+  .sth-cue--r1 { top: 13%; left: 5%; right: auto; bottom: auto; }
+  .sth-cue--r2 { top: 13%; left: auto; right: 4%; bottom: auto; }
 
   .sth-title-before { font-size: 2.15rem; }
   .sth-wordmark { font-size: 3.6rem; }
