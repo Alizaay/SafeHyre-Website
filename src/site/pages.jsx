@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -15,11 +15,21 @@ import {
   Users,
 } from "lucide-react";
 import { CALENDLY_URL, SOFTWARE_ROUTES } from "../config/software.js";
+import {
+  APPLICANT_PACKS,
+  CONTRACT_TERMS,
+  ORGANISATION_PLANS,
+  PlanCards,
+  TermSelector,
+  formatGbp,
+} from "../components/OrganisationPlans.jsx";
 import { SiteLink, useRouter } from "./router.jsx";
 
 const POSTS = [
   {
     slug: "what-safehyre-is",
+    image: "/images/blog/what-safehyre-is.webp",
+    imageAlt: "A tidy desk with a navy folder, recruitment documents, and a laptop",
     title: "What SafeHyre is, in plain language",
     date: "4 March 2026",
     read: "5 min read",
@@ -50,6 +60,8 @@ const POSTS = [
   },
   {
     slug: "application-to-ready-to-hire",
+    image: "/images/blog/application-to-ready-to-hire.webp",
+    imageAlt: "Hands completing an application form on a clipboard beside an ID badge",
     title: "From application to Ready to Hire",
     date: "18 March 2026",
     read: "6 min read",
@@ -79,6 +91,8 @@ const POSTS = [
   },
   {
     slug: "training-matrix-and-inspections",
+    image: "/images/blog/training-matrix-and-inspections.webp",
+    imageAlt: "Care staff in a training session with a trainer beside a flip chart",
     title: "Why the training matrix lives with the recruitment file",
     date: "2 April 2026",
     read: "5 min read",
@@ -248,18 +262,24 @@ const TEAM = [
   {
     icon: ShieldCheck,
     name: "Safer recruitment",
+    image: "/images/team/safer-recruitment.webp",
+    imageAlt: "A safer recruitment team reviewing checklists and documents together",
     definition: "The people who turn inspection expectations into fields, checks, and evidence packs inside the software.",
     does: "They make sure a children's home can see Schedule 2 items in the file, and that a domiciliary provider can follow one recruitment path for every hire.",
   },
   {
     icon: BookOpen,
     name: "Product",
+    image: "/images/team/product.webp",
+    imageAlt: "A product team discussing screen flows drawn on a whiteboard",
     definition: "The people who decide what each role sees, and keep the screens in everyday language.",
     does: "An applicant sees their application. HR sees the checks. A company admin sees the organisation. An employee sees their own training.",
   },
   {
     icon: HeartHandshake,
     name: "Customer support",
+    image: "/images/team/customer-support.webp",
+    imageAlt: "Two customer support specialists with headsets helping from a shared laptop",
     definition: "The people a provider talks to before and after they use SafeHyre.",
     does: "Sales conversations and demos go to sales@safehyre.co.uk. Questions about a workspace go to support@safehyre.co.uk.",
   },
@@ -268,18 +288,24 @@ const TEAM = [
 const EXAMPLES = [
   {
     role: "Registered Manager, children's home",
+    image: "/images/testimonials/registered-manager.webp",
+    imageAlt: "Illustrative portrait of a registered manager holding a tablet in an office",
     situation: "An inspector asks for the recruitment file of someone who started last month.",
     outcome:
       "The manager opens that person's SafeHyre record: application, five-year histories, references, DBS, Right to Work, and the Ready to Hire sign-off, with the date and the name of the person who confirmed it.",
   },
   {
     role: "HR lead, domiciliary care",
+    image: "/images/testimonials/hr-lead.webp",
+    imageAlt: "Illustrative portrait of an HR lead at a desk with a laptop and folders",
     situation: "References are sitting in inboxes and the training spreadsheet is out of date.",
     outcome:
       "HR sends reference requests from the candidate's file and sees which ones are still outstanding. After Ready to Hire, the same person appears on the training matrix with the certificates HR has accepted.",
   },
   {
     role: "Responsible Individual, supported living",
+    image: "/images/testimonials/responsible-individual.webp",
+    imageAlt: "Illustrative portrait of a provider lead in a bright communal lounge",
     situation: "Two services in the group want to consider the same candidate.",
     outcome:
       "The candidate sharing pool lets the second service see the checks already held, instead of asking the candidate to build a second file from scratch.",
@@ -335,6 +361,7 @@ export function renderRoute(path) {
   if (path === "/blog") return <BlogPage />;
   if (path === "/faq") return <FaqPage />;
   if (path === "/contact") return <ContactPage />;
+  if (path === "/plans" || path === "/pricing") return <PlansPage />;
   if (path.startsWith("/blog/")) {
     const post = POSTS.find((item) => item.slug === path.slice("/blog/".length));
     return post ? <ArticlePage post={post} /> : <NotFound />;
@@ -356,22 +383,25 @@ export function ExploreStrip() {
   ];
 
   return (
-    <section className="bg-[#F6F8FA] border-y border-[#DDE4E8]">
-      <div className="max-w-7xl mx-auto px-6 py-20">
-        <span className="chip chip-brand mb-4">This website</span>
-        <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-[#0B1F35]">
-          Each page has one job.
-        </h2>
-        <p className="text-[#34465D] mt-4 max-w-2xl leading-relaxed">
-          This is the public SafeHyre website. It defines the software. Organisation
-          login and registration stay on the admin dashboard.
-        </p>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
-          {cards.map(([to, title, text]) => (
-            <SiteLink key={to} to={to} className="card p-5 block hover:border-[#0AA5A0]">
-              <h3 className="font-display font-bold text-[#0B1F35]">{title}</h3>
+    <section className="site-section site-section--mint">
+      <div className="site-wrap">
+        <div className="site-heading">
+          <span className="site-kicker">This website</span>
+          <h2>Each page has one job.</h2>
+          <p>
+            This is the public SafeHyre website. It defines the software. Organisation
+            login and registration stay on the admin dashboard.
+          </p>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-10">
+          {cards.map(([to, title, text], index) => (
+            <SiteLink key={to} to={to} className="feature-tile site-link-card p-6">
+              <span className="text-xs font-semibold tracking-widest text-[#0AA5A0]">
+                0{index + 1}
+              </span>
+              <h3 className="font-display font-bold text-xl text-[#0B1F35] mt-3">{title}</h3>
               <p className="text-sm text-[#34465D] mt-2 leading-relaxed">{text}</p>
-              <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#0AA5A0]">
+              <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-[#0AA5A0]">
                 Open <ArrowRight size={14} />
               </span>
             </SiteLink>
@@ -384,28 +414,28 @@ export function ExploreStrip() {
 
 function PageHero({ kicker, title, lede, defines }) {
   return (
-    <section className="bg-[#F6F8FA] border-b border-[#DDE4E8]">
-      <div className="max-w-7xl mx-auto px-6 py-16 lg:py-20">
-        <span className="chip chip-brand mb-4">{kicker}</span>
-        <h1 className="font-display font-extrabold text-4xl sm:text-5xl leading-[1.08] text-[#0B1F35] max-w-3xl">
-          {title}
-        </h1>
-        <p className="text-[#34465D] text-lg mt-5 max-w-2xl leading-relaxed">{lede}</p>
-        <dl className="mt-8 grid md:grid-cols-3 gap-4 max-w-5xl">
-          <div className="card p-4 bg-white">
-            <dt className="text-xs uppercase tracking-widest text-[#64748B] font-semibold">Belongs to</dt>
-            <dd className="text-sm text-[#0B1F35] font-medium mt-2 leading-relaxed">
-              This SafeHyre website. It is not a screen inside the software.
+    <section className="page-banner">
+      <div className="site-wrap">
+        <span className="site-kicker">{kicker}</span>
+        <h1>{title}</h1>
+        <p className="page-lede">{lede}</p>
+        <dl className="page-facts">
+          <div className="page-fact">
+            <dt><strong>Belongs to</strong></dt>
+            <dd>
+              <p>This SafeHyre website. It is not a screen inside the software.</p>
             </dd>
           </div>
-          <div className="card p-4 bg-white">
-            <dt className="text-xs uppercase tracking-widest text-[#64748B] font-semibold">This page defines</dt>
-            <dd className="text-sm text-[#0B1F35] font-medium mt-2 leading-relaxed">{defines}</dd>
+          <div className="page-fact">
+            <dt><strong>This page defines</strong></dt>
+            <dd>
+              <p>{defines}</p>
+            </dd>
           </div>
-          <div className="card p-4 bg-white">
-            <dt className="text-xs uppercase tracking-widest text-[#64748B] font-semibold">Not on this page</dt>
-            <dd className="text-sm text-[#0B1F35] font-medium mt-2 leading-relaxed">
-              Organisation login and organisation registration. Those stay on the separate admin dashboard.
+          <div className="page-fact">
+            <dt><strong>Not on this page</strong></dt>
+            <dd>
+              <p>Organisation login and organisation registration. Those stay on the separate admin dashboard.</p>
             </dd>
           </div>
         </dl>
@@ -413,6 +443,47 @@ function PageHero({ kicker, title, lede, defines }) {
     </section>
   );
 }
+
+function PageClose({ title, text }) {
+  return (
+    <div className="page-close">
+      <div>
+        <h2 className="font-display font-bold">{title}</h2>
+        <p className="muted text-sm">{text}</p>
+      </div>
+      <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" className="btn-primary">
+        <Calendar size={14} /> Book a Demo
+      </a>
+    </div>
+  );
+}
+
+const SOFTWARE_SHOTS = [
+  {
+    src: "/images/software/recruitment-file.webp",
+    title: "Safer recruitment file",
+    caption: "Every applicant with Schedule 2 progress, DBS, references, and Right to Work on one list.",
+    alt: "SafeHyre applicants screen listing safer recruitment progress, DBS, references, Right to Work, and status",
+  },
+  {
+    src: "/images/software/checks-references.webp",
+    title: "Checks and references",
+    caption: "The Schedule 2 checklist for one applicant, with references, gap alerts, and Ready to Hire sign-off.",
+    alt: "SafeHyre checks and references screen with a Schedule 2 checklist and reference status",
+  },
+  {
+    src: "/images/software/onboarding-tracker.webp",
+    title: "Applicant onboarding tracker",
+    caption: "Where each applicant is, from the invitation to Ready to Hire.",
+    alt: "SafeHyre onboarding tracker with columns for invited, application in progress, HR review, and Ready to Hire",
+  },
+  {
+    src: "/images/software/training-matrix.webp",
+    title: "Staff training matrix",
+    caption: "Required courses for each staff member, marked in date, due soon, or expired.",
+    alt: "SafeHyre staff training matrix showing course status for each staff member",
+  },
+];
 
 function SoftwarePage() {
   return (
@@ -423,34 +494,75 @@ function SoftwarePage() {
         lede="SafeHyre is the software a UK care organisation uses to recruit a person, record Ready to Hire, and keep their training matrix."
         defines="Each part of the software: what it is, and what record it holds."
       />
-      <section className="max-w-7xl mx-auto px-6 py-16">
-        <div className="card p-6 bg-[#EAF8F7] border-[#0AA5A0]/25 max-w-3xl">
-          <h2 className="font-display font-bold text-xl text-[#0B1F35]">Two different places</h2>
-          <ul className="mt-4 space-y-3 text-sm text-[#34465D] leading-relaxed">
-            <li>
-              <strong className="text-[#0B1F35]">This website</strong> tells you what the
-              software is, who it is for, and how a file moves from application to inspection evidence.
-            </li>
-            <li>
-              <strong className="text-[#0B1F35]">The admin dashboard</strong> is a separate
-              website. Organisation login and organisation registration will be connected there later. They are not forms on this site.
-            </li>
-          </ul>
-        </div>
-        <div className="grid lg:grid-cols-2 gap-4 mt-8">
-          {SOFTWARE_PARTS.map((part) => (
-            <article key={part.term} className="card p-6">
-              <div className="w-10 h-10 rounded-lg bg-[#EAF8F7] text-[#0AA5A0] flex items-center justify-center mb-4">
-                <part.icon size={18} />
-              </div>
-              <h2 className="font-display font-bold text-xl text-[#0B1F35]">{part.term}</h2>
-              <p className="text-sm text-[#0B1F35] font-medium mt-3 leading-relaxed">{part.means}</p>
-              <p className="text-sm text-[#34465D] mt-2 leading-relaxed">
-                <span className="font-semibold text-[#0B1F35]">What it holds. </span>
-                {part.holds}
+      <section className="page-body">
+        <div className="site-wrap">
+          <div className="feature-tile p-7 bg-[#EAF8F7]">
+            <h2 className="font-display font-bold text-2xl text-[#0B1F35]">Two different places</h2>
+            <ul className="mt-4 space-y-3 text-sm text-[#34465D] leading-relaxed max-w-3xl">
+              <li>
+                <strong className="text-[#0B1F35]">This website</strong> tells you what the
+                software is, who it is for, and how a file moves from application to inspection evidence.
+              </li>
+              <li>
+                <strong className="text-[#0B1F35]">The admin dashboard</strong> is a separate
+                website. Organisation login and organisation registration will be connected there later. They are not forms on this site.
+              </li>
+            </ul>
+          </div>
+          <div className="software-shots mt-10">
+            <div className="site-heading">
+              <span className="site-kicker">Software screens</span>
+              <h2>A look inside the workspace.</h2>
+              <p>
+                Illustrative software previews of the screens a care organisation uses.
+                The sample records shown are examples, not real applicants or staff.
               </p>
-            </article>
-          ))}
+            </div>
+            <div className="software-shots__grid">
+              {SOFTWARE_SHOTS.map((shot, index) => (
+                <figure key={shot.src} className={index === 0 ? "shot-card shot-card--lead" : "shot-card"}>
+                  <div className="shot-card__chrome" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                    <em>SafeHyre workspace</em>
+                  </div>
+                  <img
+                    src={shot.src}
+                    alt={shot.alt}
+                    width="2400"
+                    height="1500"
+                    loading={index === 0 ? "eager" : "lazy"}
+                    decoding="async"
+                  />
+                  <figcaption>
+                    <strong>{shot.title}</strong>
+                    <span>{shot.caption}</span>
+                    <small>Illustrative software preview</small>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+          <div className="grid lg:grid-cols-2 gap-4 mt-8">
+            {SOFTWARE_PARTS.map((part) => (
+              <article key={part.term} className="feature-tile p-7">
+                <span className="icon-well mb-4">
+                  <part.icon size={18} />
+                </span>
+                <h2 className="font-display font-bold text-xl text-[#0B1F35]">{part.term}</h2>
+                <p className="text-sm text-[#0B1F35] font-medium mt-3 leading-relaxed">{part.means}</p>
+                <p className="text-sm text-[#34465D] mt-2 leading-relaxed">
+                  <span className="font-semibold text-[#0B1F35]">What it holds. </span>
+                  {part.holds}
+                </p>
+              </article>
+            ))}
+          </div>
+          <PageClose
+            title="See the workspace with the team"
+            text="A demo walks through the application, the checks, and the training matrix."
+          />
         </div>
       </section>
     </>
@@ -472,16 +584,22 @@ function HowPage() {
         lede="SafeHyre follows one person from the invitation to the training matrix. Every step says who acts, and what the software stores."
         defines="The order of work: invite, application, Ready to Hire, then the staff training record."
       />
-      <section className="max-w-7xl mx-auto px-6 py-16">
-        <ol className="grid md:grid-cols-2 gap-4">
-          {steps.map(([title, body], index) => (
-            <li key={title} className="card p-6">
-              <div className="font-display font-extrabold text-[#0AA5A0] text-2xl">0{index + 1}</div>
-              <h2 className="font-display font-bold text-[#0B1F35] mt-2">{title}</h2>
-              <p className="text-sm text-[#34465D] mt-2 leading-relaxed">{body}</p>
-            </li>
-          ))}
-        </ol>
+      <section className="page-body">
+        <div className="site-wrap">
+          <ol className="grid md:grid-cols-2 gap-4">
+            {steps.map(([title, body], index) => (
+              <li key={title} className="step-card p-7">
+                <span className="step-num">0{index + 1}</span>
+                <h2 className="font-display font-bold text-xl text-[#0B1F35] mt-4">{title}</h2>
+                <p className="text-sm text-[#34465D] mt-2 leading-relaxed">{body}</p>
+              </li>
+            ))}
+          </ol>
+          <PageClose
+            title="Walk through the four steps"
+            text="A demo shows who acts at each step, and what the software stores."
+          />
+        </div>
       </section>
     </>
   );
@@ -496,32 +614,40 @@ function RolesPage() {
         lede="SafeHyre is one workspace with four kinds of user. This page defines who uses the software. Our team is a different page: the people who build and support SafeHyre."
         defines="Company admin, HR, applicant, and employee — the four users inside the software."
       />
-      <section className="max-w-7xl mx-auto px-6 py-16 grid lg:grid-cols-2 gap-4">
-        {ROLES.map((role) => (
-          <article key={role.role} className="card p-6 flex flex-col gap-4">
-            <div>
-              <div className="w-10 h-10 rounded-lg bg-[#EAF8F7] text-[#0AA5A0] flex items-center justify-center mb-4">
-                <role.icon size={18} />
+      <section className="page-body">
+        <div className="site-wrap grid lg:grid-cols-2 gap-4">
+          {ROLES.map((role) => (
+            <article key={role.role} className="role-tile p-7 flex flex-col gap-4">
+              <div>
+                <span className="icon-well mb-4">
+                  <role.icon size={18} />
+                </span>
+                <h2 className="font-display font-bold text-xl text-[#0B1F35]">{role.role}</h2>
+                <p className="text-sm text-[#0B1F35] font-medium mt-2 leading-relaxed">{role.definition}</p>
+                <ul className="mt-4 space-y-2 text-sm text-[#34465D]">
+                  {role.does.map((item) => (
+                    <li key={item} className="flex items-start gap-2">
+                      <CheckCircle2 size={14} className="text-[#0AA5A0] shrink-0 mt-1" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <h2 className="font-display font-bold text-xl text-[#0B1F35]">{role.role}</h2>
-              <p className="text-sm text-[#0B1F35] font-medium mt-2 leading-relaxed">{role.definition}</p>
-              <ul className="mt-4 space-y-2 text-sm text-[#34465D]">
-                {role.does.map((item) => (
-                  <li key={item} className="flex items-start gap-2">
-                    <CheckCircle2 size={14} className="text-[#0AA5A0] shrink-0 mt-1" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <p className="text-sm text-[#64748B] leading-relaxed">{role.note}</p>
-            {role.href ? (
-              <a href={role.href} className="text-sm font-semibold text-[#0AA5A0] inline-flex items-center gap-1.5">
-                {role.cta} <ArrowRight size={14} />
-              </a>
-            ) : null}
-          </article>
-        ))}
+              <p className="text-sm text-[#64748B] leading-relaxed">{role.note}</p>
+              {role.href ? (
+                <a href={role.href} className="text-sm font-semibold text-[#0AA5A0] inline-flex items-center gap-1.5">
+                  {role.cta} <ArrowRight size={14} />
+                </a>
+              ) : null}
+            </article>
+          ))}
+        </div>
+        <div className="site-wrap">
+          <PageClose
+            title="See what each role sees"
+            text="A demo can follow an applicant, HR, and the training record after hire."
+          />
+        </div>
       </section>
     </>
   );
@@ -536,19 +662,27 @@ function SectorsPage() {
         lede="SafeHyre is built for UK regulated care. Two recruitment paths are ready now. Other sectors use the same records while their own packs are added."
         defines="Which care settings can use SafeHyre today, and what “ready now” means for each one."
       />
-      <section className="max-w-7xl mx-auto px-6 py-16 grid md:grid-cols-2 gap-4">
-        {SECTORS.map((sector) => (
-          <article key={sector.name} className="card p-6">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="font-display font-bold text-xl text-[#0B1F35]">{sector.name}</h2>
-              <span className={sector.status === "Ready now" ? "chip chip-brand" : "chip chip-neutral"}>
-                {sector.status}
-              </span>
-            </div>
-            <p className="text-sm text-[#0B1F35] font-medium mt-3 leading-relaxed">{sector.definition}</p>
-            <p className="text-sm text-[#34465D] mt-2 leading-relaxed">{sector.use}</p>
-          </article>
-        ))}
+      <section className="page-body">
+        <div className="site-wrap grid md:grid-cols-2 gap-4">
+          {SECTORS.map((sector) => (
+            <article key={sector.name} className="sector-tile p-7">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-display font-bold text-xl text-[#0B1F35]">{sector.name}</h2>
+                <span className={sector.status === "Ready now" ? "chip chip-brand" : "chip chip-neutral"}>
+                  {sector.status}
+                </span>
+              </div>
+              <p className="text-sm text-[#0B1F35] font-medium mt-3 leading-relaxed">{sector.definition}</p>
+              <p className="text-sm text-[#34465D] mt-2 leading-relaxed">{sector.use}</p>
+            </article>
+          ))}
+        </div>
+        <div className="site-wrap">
+          <PageClose
+            title="Check the fit for your service"
+            text="A demo can show which records are ready for your sector today."
+          />
+        </div>
       </section>
     </>
   );
@@ -563,27 +697,35 @@ function TeamPage() {
         lede="Our team means the people behind this website and the software. It does not mean the admin, HR, applicant, or employee roles inside a care organisation."
         defines="The three jobs at SafeHyre: safer recruitment, product, and customer support. Named profiles are added when they are ready to publish."
       />
-      <section className="max-w-7xl mx-auto px-6 py-16 grid lg:grid-cols-3 gap-4">
-        {TEAM.map((group) => (
-          <article key={group.name} className="card p-6">
-            <div className="w-10 h-10 rounded-lg bg-[#EAF8F7] text-[#0AA5A0] flex items-center justify-center mb-4">
-              <group.icon size={18} />
-            </div>
-            <h2 className="font-display font-bold text-xl text-[#0B1F35]">{group.name}</h2>
-            <p className="text-sm text-[#0B1F35] font-medium mt-3 leading-relaxed">{group.definition}</p>
-            <p className="text-sm text-[#34465D] mt-2 leading-relaxed">{group.does}</p>
-          </article>
-        ))}
-      </section>
-      <section className="max-w-7xl mx-auto px-6 pb-16">
-        <div className="card p-8 bg-[#EAF8F7] border-[#0AA5A0]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="font-display font-bold text-2xl text-[#0B1F35]">Talk to the team</h2>
-            <p className="text-sm text-[#34465D] mt-2">Book a demo, or write to sales@safehyre.co.uk.</p>
-          </div>
-          <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" className="btn-primary">
-            <Calendar size={14} /> Book a Demo
-          </a>
+      <section className="page-body">
+        <div className="site-wrap grid lg:grid-cols-3 gap-4">
+          {TEAM.map((group) => (
+            <article key={group.name} className="team-card media-card">
+              <img
+                src={group.image}
+                alt={group.imageAlt}
+                className="media-card__image"
+                width="1152"
+                height="864"
+                loading="lazy"
+                decoding="async"
+              />
+              <div className="media-card__body p-7">
+              <span className="icon-well mb-4">
+                <group.icon size={18} />
+              </span>
+              <h2 className="font-display font-bold text-xl text-[#0B1F35]">{group.name}</h2>
+              <p className="text-sm text-[#0B1F35] font-medium mt-3 leading-relaxed">{group.definition}</p>
+              <p className="text-sm text-[#34465D] mt-2 leading-relaxed">{group.does}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="site-wrap">
+          <PageClose
+            title="Talk to the team"
+            text="Book a demo, or write to sales@safehyre.co.uk."
+          />
         </div>
       </section>
     </>
@@ -599,15 +741,36 @@ function TestimonialsPage() {
         lede="A testimonial on this website is a situation a provider can recognise. Each card below is an example written by SafeHyre. It is not a quote from a named customer."
         defines="What the software is for in a real working day: an inspection file, outstanding references, and a candidate shared across services."
       />
-      <section className="max-w-7xl mx-auto px-6 py-16 grid lg:grid-cols-3 gap-4">
-        {EXAMPLES.map((item) => (
-          <article key={item.role} className="card p-6">
-            <span className="chip chip-neutral">Example</span>
-            <h2 className="font-display font-bold text-lg text-[#0B1F35] mt-4">{item.role}</h2>
-            <p className="text-sm text-[#0B1F35] font-medium mt-3 leading-relaxed">{item.situation}</p>
-            <p className="text-sm text-[#34465D] mt-2 leading-relaxed">{item.outcome}</p>
-          </article>
-        ))}
+      <section className="page-body">
+        <div className="site-wrap grid lg:grid-cols-3 gap-4">
+          {EXAMPLES.map((item) => (
+            <article key={item.role} className="story-card media-card">
+              <div className="story-card__media">
+                <img
+                  src={item.image}
+                  alt={item.imageAlt}
+                  width="1152"
+                  height="864"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span className="chip chip-neutral story-card__chip">Example situation</span>
+              </div>
+              <div className="media-card__body p-7">
+              <div className="quote-mark">“</div>
+              <h2 className="font-display font-bold text-lg text-[#0B1F35] mt-4">{item.role}</h2>
+              <p className="text-sm text-[#0B1F35] font-medium mt-3 leading-relaxed">{item.situation}</p>
+              <p className="text-sm text-[#34465D] mt-3 leading-relaxed">{item.outcome}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="site-wrap">
+          <PageClose
+            title="See the same situations in the software"
+            text="These cards are examples. A demo shows the live file."
+          />
+        </div>
       </section>
     </>
   );
@@ -622,17 +785,31 @@ function BlogPage() {
         lede="The blog belongs to this website. Each article defines one part of SafeHyre in plain language. It is not a news feed, and it is not a page inside the software."
         defines="What SafeHyre is, the path to Ready to Hire, and why the training matrix sits with the recruitment file."
       />
-      <section className="max-w-7xl mx-auto px-6 py-16 grid md:grid-cols-3 gap-4">
-        {POSTS.map((post) => (
-          <SiteLink key={post.slug} to={`/blog/${post.slug}`} className="card p-6 block hover:border-[#0AA5A0]">
-            <div className="text-xs text-[#64748B]">{post.date} · {post.read}</div>
-            <h2 className="font-display font-bold text-xl text-[#0B1F35] mt-3">{post.title}</h2>
-            <p className="text-sm text-[#34465D] mt-3 leading-relaxed">{post.summary}</p>
-            <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#0AA5A0]">
-              Read <ArrowRight size={14} />
-            </span>
-          </SiteLink>
-        ))}
+      <section className="page-body">
+        <div className="site-wrap grid md:grid-cols-3 gap-4">
+          {POSTS.map((post) => (
+            <SiteLink key={post.slug} to={`/blog/${post.slug}`} className="blog-card site-link-card media-card">
+              <img
+                src={post.image}
+                alt={post.imageAlt}
+                className="media-card__image media-card__image--wide"
+                width="1280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+              />
+              <div className="media-card__body p-7">
+              <div className="h-1.5 w-16 rounded-full bg-[#0AA5A0] mb-5" />
+              <div className="text-xs text-[#64748B]">{post.date} · {post.read}</div>
+              <h2 className="font-display font-bold text-xl text-[#0B1F35] mt-3">{post.title}</h2>
+              <p className="text-sm text-[#34465D] mt-3 leading-relaxed">{post.summary}</p>
+              <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-[#0AA5A0]">
+                Read <ArrowRight size={14} />
+              </span>
+              </div>
+            </SiteLink>
+          ))}
+        </div>
       </section>
     </>
   );
@@ -647,19 +824,29 @@ function ArticlePage({ post }) {
         lede={post.summary}
         defines="One part of the software, written so a care provider can see what the record is for."
       />
-      <article className="max-w-3xl mx-auto px-6 py-16">
-        <p className="text-sm text-[#64748B]">{post.date} · {post.read} · SafeHyre</p>
-        {post.sections.map((section) => (
-          <section key={section.heading} className="mt-8">
-            <h2 className="font-display font-bold text-2xl text-[#0B1F35]">{section.heading}</h2>
-            {section.paragraphs.map((paragraph) => (
-              <p key={paragraph} className="text-[#34465D] mt-3 leading-relaxed">{paragraph}</p>
-            ))}
-          </section>
-        ))}
-        <SiteLink to="/blog" className="inline-flex items-center gap-1 text-sm font-semibold text-[#0AA5A0] mt-10">
-          Back to the blog <ArrowRight size={14} />
-        </SiteLink>
+      <article className="page-body">
+        <div className="site-wrap article-shell">
+          <img
+            src={post.image}
+            alt={post.imageAlt}
+            className="article-cover"
+            width="1280"
+            height="720"
+            decoding="async"
+          />
+          <p className="text-sm text-[#64748B] mt-6">{post.date} · {post.read} · SafeHyre</p>
+          {post.sections.map((section) => (
+            <section key={section.heading}>
+              <h2 className="font-display font-bold">{section.heading}</h2>
+              {section.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </section>
+          ))}
+          <SiteLink to="/blog" className="inline-flex items-center gap-1 text-sm font-semibold text-[#0AA5A0] mt-10">
+            Back to the blog <ArrowRight size={14} />
+          </SiteLink>
+        </div>
       </article>
     </>
   );
@@ -674,13 +861,15 @@ function FaqPage() {
         lede="Each answer says whether the thing you are asking about lives on this website or in the software."
         defines="What SafeHyre is, what this website is, and where organisation login will be connected later."
       />
-      <section className="max-w-3xl mx-auto px-6 py-16 space-y-4">
-        {FAQS.map((item) => (
-          <article key={item.q} className="card p-6">
-            <h2 className="font-display font-bold text-lg text-[#0B1F35]">{item.q}</h2>
-            <p className="text-sm text-[#34465D] mt-2 leading-relaxed">{item.a}</p>
-          </article>
-        ))}
+      <section className="page-body">
+        <div className="site-wrap max-w-3xl space-y-3">
+          {FAQS.map((item) => (
+            <details key={item.q} className="faq-item" open>
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
       </section>
     </>
   );
@@ -695,34 +884,259 @@ function ContactPage() {
         lede="Contact is a page on this website. Use it to book a demo or write to SafeHyre. Sending a message does not create an organisation account."
         defines="The three ways to reach SafeHyre: a demo, sales, and support for an existing workspace."
       />
-      <section className="max-w-7xl mx-auto px-6 py-16 grid md:grid-cols-3 gap-4">
-        <article className="card p-6">
-          <h2 className="font-display font-bold text-xl text-[#0B1F35]">Book a demo</h2>
-          <p className="text-sm text-[#34465D] mt-2 leading-relaxed">
-            A walkthrough of recruitment, Ready to Hire, and the training matrix.
+      <section className="page-body">
+        <div className="site-wrap grid md:grid-cols-3 gap-4">
+          <article className="feature-tile p-7">
+            <span className="icon-well mb-4">
+              <Calendar size={18} />
+            </span>
+            <h2 className="font-display font-bold text-xl text-[#0B1F35]">Book a demo</h2>
+            <p className="text-sm text-[#34465D] mt-2 leading-relaxed">
+              A walkthrough of recruitment, Ready to Hire, and the training matrix.
+            </p>
+            <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" className="btn-primary mt-5">
+              <Calendar size={14} /> Book a Demo
+            </a>
+          </article>
+          <article className="feature-tile p-7">
+            <span className="icon-well mb-4">
+              <Mail size={18} />
+            </span>
+            <h2 className="font-display font-bold text-xl text-[#0B1F35]">Sales</h2>
+            <p className="text-sm text-[#34465D] mt-2 leading-relaxed">
+              For a provider that wants to understand whether SafeHyre fits the service.
+            </p>
+            <a href="mailto:sales@safehyre.co.uk" className="mt-5 inline-flex text-sm font-semibold text-[#0AA5A0]">
+              sales@safehyre.co.uk
+            </a>
+          </article>
+          <article className="feature-tile p-7">
+            <span className="icon-well mb-4">
+              <HeartHandshake size={18} />
+            </span>
+            <h2 className="font-display font-bold text-xl text-[#0B1F35]">Support</h2>
+            <p className="text-sm text-[#34465D] mt-2 leading-relaxed">
+              For a question about a workspace that already exists in the software.
+            </p>
+            <a href="mailto:support@safehyre.co.uk" className="mt-5 inline-flex text-sm font-semibold text-[#0AA5A0]">
+              support@safehyre.co.uk
+            </a>
+          </article>
+        </div>
+      </section>
+    </>
+  );
+}
+
+
+const PLAN_FAQS = [
+  {
+    q: "How are the contract terms billed?",
+    a: "Every term is billed monthly. A rolling monthly plan keeps complete flexibility. A 1-year, 2-year, or 3-year contract lowers the monthly price: about 8%, 16%, and 23% less than rolling monthly.",
+  },
+  {
+    q: "What is included in the monthly applicant allowance?",
+    a: "Each plan includes a monthly applicant allowance: 5 on Basic, 10 on Business, and 15 on Pro. Unused monthly applicants do not roll over.",
+  },
+  {
+    q: "What if we need more applicants in a month?",
+    a: "Additional applicants are sold in packs only, with a minimum purchase of 5 applicants. Packs are bought inside the SafeHyre platform by an organisation with an active paid account.",
+  },
+  {
+    q: "Do additional applicant packs carry over?",
+    a: "No. A pack expires at the earlier of 30 days after purchase or the end of the current plan or contract. Unused applicants are removed at expiry, and a renewal does not restore an expired pack.",
+  },
+  {
+    q: "Are the prices inclusive of tax?",
+    a: "All prices shown are subject to applicable taxes. Enterprise pricing is available on request.",
+  },
+  {
+    q: "How do we start an organisation plan?",
+    a: "Organisation login and registration stay on the separate SafeHyre admin dashboard. Book a demo, or contact sales at sales@safehyre.co.uk, and the team can talk through the right plan.",
+  },
+];
+
+function PlansPage() {
+  const [term, setTerm] = useState("rolling");
+
+  return (
+    <>
+      <PageHero
+        kicker="Organisation plans"
+        title="Smarter hiring. Simple pricing."
+        lede="Choose the plan that fits your hiring needs. Start monthly with complete flexibility, or save more with a longer-term commitment."
+        defines="The organisation plans for SafeHyre: Basic, Business, Pro, and Enterprise, with monthly prices for rolling, 1-year, 2-year, and 3-year terms."
+      />
+
+      <section className="site-section">
+        <div className="site-wrap">
+          <div className="site-heading">
+            <span className="site-kicker">Choose your plan</span>
+            <h2>Four organisation plans.</h2>
+            <p>
+              Basic, Business, and Pro include a monthly applicant allowance. Enterprise is built around your organisation and is priced on request.
+            </p>
+          </div>
+
+          <p className="plans-save-banner">Save up to 23% with a 3-year contract</p>
+          <TermSelector term={term} onChange={setTerm} idPrefix="plans-term" />
+          <PlanCards term={term} />
+
+          <div className="plans-home-actions">
+            <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" className="btn-primary">
+              <Calendar size={14} /> Book a Demo
+            </a>
+            <a href="mailto:sales@safehyre.co.uk" className="btn-secondary">
+              Contact sales
+            </a>
+            <SiteLink to="/contact" className="plans-compare-link">
+              Contact the team <ArrowRight size={14} />
+            </SiteLink>
+          </div>
+          <p className="plans-tax-note">
+            All prices shown are subject to applicable taxes. Enterprise pricing is available on request.
+            Additional applicant packs are subject to the minimum purchase of 5 applicants.
           </p>
-          <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" className="btn-primary mt-5">
-            <Calendar size={14} /> Book a Demo
-          </a>
-        </article>
-        <article className="card p-6">
-          <h2 className="font-display font-bold text-xl text-[#0B1F35]">Sales</h2>
-          <p className="text-sm text-[#34465D] mt-2 leading-relaxed">
-            For a provider that wants to understand whether SafeHyre fits the service.
-          </p>
-          <a href="mailto:sales@safehyre.co.uk" className="mt-5 inline-flex text-sm font-semibold text-[#0AA5A0]">
-            sales@safehyre.co.uk
-          </a>
-        </article>
-        <article className="card p-6">
-          <h2 className="font-display font-bold text-xl text-[#0B1F35]">Support</h2>
-          <p className="text-sm text-[#34465D] mt-2 leading-relaxed">
-            For a question about a workspace that already exists in the software.
-          </p>
-          <a href="mailto:support@safehyre.co.uk" className="mt-5 inline-flex text-sm font-semibold text-[#0AA5A0]">
-            support@safehyre.co.uk
-          </a>
-        </article>
+        </div>
+      </section>
+
+      <section className="site-section site-section--soft">
+        <div className="site-wrap">
+          <div className="site-heading">
+            <span className="site-kicker">Compare plans</span>
+            <h2>Plan comparison.</h2>
+            <p>Monthly prices in pounds sterling, by contract term. All terms are billed monthly.</p>
+          </div>
+
+          <div className="plan-table-wrap">
+            <table className="plan-table">
+              <caption className="sr-only">SafeHyre organisation plan comparison</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Plan</th>
+                  <th scope="col">Applicants / month</th>
+                  <th scope="col">Rolling monthly</th>
+                  <th scope="col">1-year contract</th>
+                  <th scope="col">2-year contract</th>
+                  <th scope="col">3-year contract</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ORGANISATION_PLANS.map((plan) => (
+                  <tr key={plan.id}>
+                    <th scope="row">{plan.name}</th>
+                    <td>{plan.contactSales ? "Custom" : plan.applicants.replace(" applicants / month", "")}</td>
+                    {CONTRACT_TERMS.map((t) => (
+                      <td key={t.id} className={t.id === "3y" ? "is-best" : undefined}>
+                        {plan.contactSales ? "Contact Sales" : formatGbp(plan.prices[t.id]) + "/mo"}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="plan-savings">
+            <h3>Your maximum saving</h3>
+            <div className="plan-savings__grid">
+              <div>
+                <span>1-year</span>
+                <strong>Approx. 8%</strong>
+              </div>
+              <div>
+                <span>2-year</span>
+                <strong>Approx. 16%</strong>
+              </div>
+              <div>
+                <span>3-year</span>
+                <strong>Approx. 23%</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="site-section">
+        <div className="site-wrap">
+          <div className="site-heading">
+            <span className="site-kicker">Additional applicants</span>
+            <h2>Additional applicant packs.</h2>
+            <p>
+              All plans include a monthly applicant allowance. If you use it all, purchase an additional applicant pack. Packs are sold in-platform only, with a minimum purchase of 5 applicants.
+            </p>
+          </div>
+          <div className="plan-table-wrap">
+            <table className="plan-table">
+              <caption className="sr-only">Additional applicant pack prices</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Contract</th>
+                  <th scope="col">5 applicants</th>
+                  <th scope="col">10 applicants</th>
+                  <th scope="col">15 applicants</th>
+                  <th scope="col">Custom</th>
+                </tr>
+              </thead>
+              <tbody>
+                {CONTRACT_TERMS.map((t) => (
+                  <tr key={t.id}>
+                    <th scope="row">{t.label}</th>
+                    {APPLICANT_PACKS.map((pack) => (
+                      <td key={pack.id}>{formatGbp(pack.prices[t.id])}</td>
+                    ))}
+                    <td>Contact Sales</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section className="site-section site-section--mint">
+        <div className="site-wrap">
+          <div className="site-heading">
+            <span className="site-kicker">Included</span>
+            <h2>What the organisation plans cover.</h2>
+            <p>
+              Plans differ by monthly applicant allowance and the features listed on each card. Enterprise is tailored by arrangement.
+            </p>
+          </div>
+          <div className="grid md:grid-cols-3 gap-4 mt-8">
+            {[
+              ["Monthly applicant allowance", "Basic includes 5 applicants a month, Business 10, and Pro 15. Enterprise uses a custom applicant volume."],
+              ["Longer contracts, lower monthly price", "Rolling monthly, 1-year, 2-year, and 3-year terms are all billed monthly. The longer the commitment, the lower the monthly price."],
+              ["Top up inside the platform", "Additional applicant packs can be bought in the SafeHyre platform while the organisation has an active paid account."],
+            ].map(([title, text]) => (
+              <article key={title} className="card p-6">
+                <h3 className="font-display font-bold text-lg text-[#0B1F35]">{title}</h3>
+                <p className="text-sm text-[#34465D] mt-2 leading-relaxed">{text}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="site-section">
+        <div className="site-wrap">
+          <div className="site-heading">
+            <span className="site-kicker">Plans FAQ</span>
+            <h2>Questions about organisation plans.</h2>
+          </div>
+          <div className="mt-8 space-y-3">
+            {PLAN_FAQS.map((item) => (
+              <details key={item.q} className="faq-item">
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+          <PageClose
+            title="Talk through the right organisation plan."
+            text="Book a demo, or email sales@safehyre.co.uk. Organisation registration stays on the separate admin dashboard."
+          />
+        </div>
       </section>
     </>
   );
@@ -754,6 +1168,8 @@ function titleFor(path) {
     "/blog": "Blog — SafeHyre",
     "/faq": "FAQ — SafeHyre",
     "/contact": "Contact — SafeHyre",
+    "/plans": "Organisation plans — SafeHyre",
+    "/pricing": "Organisation plans — SafeHyre",
   };
   if (titles[path]) return titles[path];
   const post = POSTS.find((item) => path === `/blog/${item.slug}`);
