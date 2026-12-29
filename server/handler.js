@@ -6,6 +6,12 @@ import {
   readSession,
   sessionCookie,
 } from "./auth.js";
+import {
+  clearLoginFailures,
+  loginAllowed,
+  recordLoginFailure,
+  sameOrigin,
+} from "./rateLimit.js";
 import { detectImageType, sanitizeContent } from "./sanitize.js";
 import {
   readSavedContent,
@@ -125,10 +131,24 @@ export async function handleApi(req, res) {
     }
 
     if (pathname === "/api/login" && method === "POST") {
+      if (!sameOrigin(req)) {
+        json(res, 403, { error: "Sign-in must come from this website." });
+        return;
+      }
       if (!authConfigured()) {
         json(res, 503, {
           error: "Admin sign-in is not configured. Set ADMIN_USERNAME, ADMIN_PASSWORD, and ADMIN_SESSION_SECRET.",
         });
+        return;
+      }
+      const allowed = await loginAllowed(req);
+      if (!allowed.ok) {
+        json(
+          res,
+          429,
+          { error: "Too many sign-in attempts. Try again later." },
+          { "Retry-After": String(allowed.retryAfter || 60) },
+        );
         return;
       }
       const raw = await readRaw(req, 20_000);
@@ -142,19 +162,31 @@ export async function handleApi(req, res) {
       const username = String(body.username || "");
       const password = String(body.password || "");
       if (!credentialsMatch(username, password)) {
-        json(res, 401, { error: "Those sign-in details were not recognised." });
+        const guard = await recordLoginFailure(req);
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        json(res, 401, { error: "Those sign-in details were not recognised." }, { "Set-Cookie": guard });
         return;
       }
-      json(res, 200, { ok: true }, { "Set-Cookie": sessionCookie(req, username) });
+      const clearGuard = await clearLoginFailures(req);
+      res.setHeader("Set-Cookie", [sessionCookie(req, username), clearGuard]);
+      json(res, 200, { ok: true });
       return;
     }
 
     if (pathname === "/api/logout" && method === "POST") {
+      if (!sameOrigin(req)) {
+        json(res, 403, { error: "Sign-out must come from this website." });
+        return;
+      }
       json(res, 200, { ok: true }, { "Set-Cookie": clearSessionCookie(req) });
       return;
     }
 
     if (pathname === "/api/content" && method === "PUT") {
+      if (!sameOrigin(req)) {
+        json(res, 403, { error: "Changes must come from this website." });
+        return;
+      }
       if (!requireAuth(req, res)) return;
       if (storageMode() === "unconfigured") {
         json(res, 503, { error: "Content storage is not configured on this deployment." });
@@ -179,6 +211,10 @@ export async function handleApi(req, res) {
     }
 
     if (pathname === "/api/upload" && method === "POST") {
+      if (!sameOrigin(req)) {
+        json(res, 403, { error: "Uploads must come from this website." });
+        return;
+      }
       if (!requireAuth(req, res)) return;
       if (storageMode() === "unconfigured") {
         json(res, 503, { error: "Image storage is not configured on this deployment." });
@@ -217,6 +253,11 @@ export async function handleApi(req, res) {
       res.setHeader("X-Content-Type-Options", "nosniff");
       res.statusCode = 200;
       res.end(file.buffer);
+      return;
+    }
+
+    if (pathname === "/api/register" || pathname === "/api/signup") {
+      json(res, 404, { error: "Not found." });
       return;
     }
 

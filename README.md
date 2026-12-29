@@ -43,7 +43,7 @@ This site explains the software. Organisation login and registration are not inc
 - `/testimonials` — Example situations, labelled as examples
 - `/faq` — Direct answers
 - `/contact` — Demo, sales, and support
-- `/admin` — Website Admin for this marketing site, not linked from the public navigation
+- `/admin` — Website Admin for this marketing site, opened from the **Website admin login** button
 
 ## Linking to the SafeHyre Software
 
@@ -75,7 +75,9 @@ The software product, linked through `VITE_SOFTWARE_URL`, has its own admin dash
 - Editing plan names, prices, or features here changes only what this marketing website displays. It does not change software billing or subscriptions.
 - Public links from this website to the software stay as they are.
 
-Website Admin is not organisation login, and it is not listed in the public navigation.
+Website Admin is not organisation login, and it is not applicant or employee sign-in. The public header has a fixed **Website admin login** button that opens `/admin`. Content edits cannot remove that button. `/admin` stays out of search indexing.
+
+Only the one configured admin can sign in. There is no sign-up or registration. Dashboard screens stay behind that sign-in, and every save or upload is checked on the server. If `ADMIN_USERNAME`, `ADMIN_PASSWORD`, or `ADMIN_SESSION_SECRET` is missing, sign-in fails closed. Repeated wrong passwords are limited for 15 minutes after 5 failed attempts.
 
 An admin can edit headings, paragraphs, buttons, links, pictures, alt text, and lists on every public page, including shared header and footer details. Organisation plans are shared, so a price or feature change appears on both the homepage and the Plans page. Each page also has an optional picture and optional key points. Those blocks stay hidden until they are filled in.
 
@@ -109,7 +111,7 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:3001** for the public site and **http://localhost:3001/admin** for Website Admin.
+Open **http://localhost:3001** for the public site. Use the **Website admin login** button, or open **http://localhost:3001/admin**, to reach Website Admin.
 
 Local saves go to `.data/`. Restarting the dev server keeps those changes. Do not commit `.data` or `.env`.
 

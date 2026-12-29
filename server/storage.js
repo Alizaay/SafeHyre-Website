@@ -6,7 +6,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DATA_DIR = path.join(ROOT, ".data");
 const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
 const CONTENT_FILE = path.join(DATA_DIR, "content.json");
+const ATTEMPTS_FILE = path.join(DATA_DIR, "login-attempts.json");
 const CONTENT_BLOB = "safehyre/content.json";
+const ATTEMPTS_BLOB = "safehyre/login-attempts.json";
 
 let blobAccess = null;
 
@@ -142,6 +144,34 @@ export async function saveUpload(id, buffer, mime) {
   await fs.writeFile(path.join(UPLOAD_DIR, id), buffer);
   await fs.writeFile(path.join(UPLOAD_DIR, `${id}.type`), mime, "utf8");
   return `/api/media/${id}`;
+}
+
+export async function readLoginAttempts() {
+  const mode = storageMode();
+  if (mode === "unconfigured") return {};
+  try {
+    if (mode === "blob") {
+      const file = await blobRead(ATTEMPTS_BLOB);
+      if (!file) return {};
+      return JSON.parse(file.buffer.toString("utf8"));
+    }
+    const raw = await fs.readFile(ATTEMPTS_FILE, "utf8");
+    return JSON.parse(raw);
+  } catch {
+    return {};
+  }
+}
+
+export async function writeLoginAttempts(attempts) {
+  const mode = storageMode();
+  if (mode === "unconfigured") return;
+  const body = JSON.stringify(attempts);
+  if (mode === "blob") {
+    await blobPut(ATTEMPTS_BLOB, body, "application/json");
+    return;
+  }
+  await ensureLocalDirs();
+  await fs.writeFile(ATTEMPTS_FILE, body, "utf8");
 }
 
 export async function readUpload(id) {

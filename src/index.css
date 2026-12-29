@@ -1794,6 +1794,33 @@ h4,
   }
 }
 
+.website-admin-login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #b5e6e3;
+  border-radius: 999px;
+  background: #eaf8f7;
+  color: #0b1f35;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.website-admin-login:hover {
+  background: #ffffff;
+  color: #088f8b;
+  border-color: #0aa5a0;
+}
+
+.website-admin-login--menu {
+  width: 100%;
+}
+
 /* Keep the longer desktop nav on one row */
 @media (min-width: 1280px) {
   .site-header nav.hidden {
@@ -1805,6 +1832,24 @@ h4,
     padding-right: 0.42rem;
     font-size: 0.86rem;
     white-space: nowrap;
+  }
+
+  .site-header .btn-primary {
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .site-header > div {
+    gap: 0.6rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .site-header .website-admin-login {
+    padding: 0.4rem 0.55rem;
+    font-size: 0.7rem;
   }
 }
 

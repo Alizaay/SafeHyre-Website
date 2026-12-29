@@ -110,10 +110,15 @@ function TopNav() {
           ))}
         </nav>
 
-        <div className="hidden sm:flex items-center gap-3">
-          <a href={calendlyUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
-            <Calendar size={14} /> {content.site.demoLabel}
-          </a>
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="hidden sm:flex items-center">
+            <a href={calendlyUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
+              <Calendar size={14} /> {content.site.demoLabel}
+            </a>
+          </div>
+          <SiteLink to="/admin" className="website-admin-login">
+            Website admin login
+          </SiteLink>
         </div>
 
         <button
@@ -141,10 +146,13 @@ function TopNav() {
               </SiteLink>
             ))}
           </div>
-          <div className="pt-3 border-t border-[#DDE4E8] flex flex-col gap-2 sm:hidden">
-            <a href={calendlyUrl} target="_blank" rel="noopener noreferrer" className="btn-primary w-full sm:w-auto">
+          <div className="pt-3 border-t border-[#DDE4E8] flex flex-col gap-2">
+            <a href={calendlyUrl} target="_blank" rel="noopener noreferrer" className="btn-primary w-full sm:hidden">
               <Calendar size={14} /> {content.site.demoLabel}
             </a>
+            <SiteLink to="/admin" onClick={() => setMenuOpen(false)} className="website-admin-login website-admin-login--menu">
+              Website admin login
+            </SiteLink>
           </div>
         </div>
       )}

@@ -8,7 +8,12 @@ function env(name) {
 }
 
 export function authConfigured() {
-  return Boolean(env("ADMIN_USERNAME") && env("ADMIN_PASSWORD") && env("ADMIN_SESSION_SECRET"));
+  return Boolean(
+    env("ADMIN_USERNAME") &&
+      env("ADMIN_PASSWORD") &&
+      env("ADMIN_SESSION_SECRET") &&
+      env("ADMIN_SESSION_SECRET").length >= 16,
+  );
 }
 
 function secret() {
@@ -61,7 +66,12 @@ export function parseCookies(header) {
       if (idx === -1) return;
       const key = part.slice(0, idx).trim();
       const value = part.slice(idx + 1).trim();
-      if (key) out[key] = decodeURIComponent(value);
+      if (!key) return;
+      try {
+        out[key] = decodeURIComponent(value);
+      } catch {
+        out[key] = value;
+      }
     });
   return out;
 }

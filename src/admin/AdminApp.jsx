@@ -302,6 +302,7 @@ function LoginScreen({ session, onSignedIn }) {
         {!session.authConfigured ? (
           <p className="admin-banner">Admin sign-in is not configured yet. Set the admin environment variables, then reload.</p>
         ) : null}
+        <p className="admin-muted">There is no registration. Only the configured website admin can sign in.</p>
         <label className="admin-field">
           <span>Username</span>
           <input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" />
@@ -311,7 +312,7 @@ function LoginScreen({ session, onSignedIn }) {
           <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" />
         </label>
         {error ? <p className="admin-banner admin-banner--bad">{error}</p> : null}
-        <button className="admin-btn" type="submit" disabled={busy}>
+        <button className="admin-btn" type="submit" disabled={busy || !session.authConfigured}>
           {busy ? "Signing in…" : "Sign in"}
         </button>
       </form>
