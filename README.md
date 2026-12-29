@@ -66,7 +66,7 @@ Remaining software links (`Candidate Pool`, applicant/employee sign-in, `Terms`,
 
 ## Website Admin
 
-`/admin` is a sign-in protected editor for this marketing website. It is labelled **Website Admin** so it is not confused with the SafeHyre software admin dashboard.
+`/admin` is a sign-in protected editor for this marketing website. It is labelled **Website Admin** so it is not confused with the SafeHyre software admin dashboard. The Website Admin layout follows the software dashboard shell: teal sidebar, page header, cards, and the same sign-in styling. The two systems stay separate.
 
 The software product, linked through `VITE_SOFTWARE_URL`, has its own admin dashboard, accounts, and billing. Website Admin is fully independent of that product:
 
@@ -94,15 +94,15 @@ Writes and uploads are checked on the server. The browser never receives `ADMIN_
 ## Run Locally
 
 ```powershell
-cd "C:\Users\DELL\OneDrive\Desktop\Safehyre\safehyre website"
+cd "C:\Users\DELL\OneDrive\Desktop\safehyre website"
 copy .env.example .env
 ```
 
 Edit `.env` and set your own values for:
 
-- `ADMIN_USERNAME`
-- `ADMIN_PASSWORD`
-- `ADMIN_SESSION_SECRET` — a long random string
+- `ADMIN_USERNAME` — required, any non-empty value
+- `ADMIN_PASSWORD` — required, any non-empty value
+- `ADMIN_SESSION_SECRET` — required, at least 16 characters
 
 Leave `BLOB_READ_WRITE_TOKEN` empty for local work. Then:
 
