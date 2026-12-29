@@ -1,7 +1,5 @@
-import { useState } from "react";
 import { ArrowRight, Calendar, CheckCircle2, Sparkles } from "lucide-react";
 import { CALENDLY_URL } from "../config/software.js";
-import { SiteLink } from "../site/router.jsx";
 
 /**
  * Organisation plans — copied from the SafeHyre app catalogue
@@ -87,10 +85,10 @@ export function formatGbp(amount) {
   return `£${amount}`;
 }
 
-export function TermSelector({ term, onChange, idPrefix = "term" }) {
+export function TermSelector({ term, onChange, idPrefix = "term", terms = CONTRACT_TERMS }) {
   return (
     <div className="plan-terms" role="group" aria-label="Contract term">
-      {CONTRACT_TERMS.map((t) => (
+      {terms.map((t) => (
         <button
           key={t.id}
           type="button"
@@ -100,20 +98,29 @@ export function TermSelector({ term, onChange, idPrefix = "term" }) {
           data-testid={`${idPrefix}-${t.id}`}
         >
           {t.label}
-          {t.savings > 0 && <span className="plan-terms__save">−{t.savings}%</span>}
+          {Number(t.savings) > 0 && <span className="plan-terms__save">−{t.savings}%</span>}
         </button>
       ))}
     </div>
   );
 }
 
-export function PlanCards({ term, compact = false }) {
-  const termLabel = CONTRACT_TERMS.find((t) => t.id === term)?.label;
+export function PlanCards({
+  term,
+  compact = false,
+  plans = ORGANISATION_PLANS,
+  terms = CONTRACT_TERMS,
+  copy = {},
+  calendlyUrl = CALENDLY_URL,
+  salesEmail = "sales@safehyre.co.uk",
+}) {
+  const termLabel = terms.find((t) => t.id === term)?.label;
+  const salesHref = `mailto:${salesEmail}`;
   return (
     <div className="plan-grid">
-      {ORGANISATION_PLANS.map((plan) => (
+      {plans.map((plan) => (
         <article
-          key={plan.id}
+          key={plan.id || plan.name}
           className={`plan-card${plan.popular ? " plan-card--popular" : ""}${
             plan.contactSales ? " plan-card--enterprise" : ""
           }`}
@@ -121,7 +128,7 @@ export function PlanCards({ term, compact = false }) {
           <div className="plan-card__badge">
             {plan.popular && (
               <span className="chip chip-brand">
-                <Sparkles size={12} /> Most popular
+                <Sparkles size={12} /> {copy.popularLabel || "Most popular"}
               </span>
             )}
           </div>
@@ -131,21 +138,21 @@ export function PlanCards({ term, compact = false }) {
           <div className="plan-card__price">
             {plan.contactSales ? (
               <>
-                <strong>Contact Sales</strong>
-                <span>Enterprise pricing on request</span>
+                <strong>{copy.contactSalesLabel || "Contact Sales"}</strong>
+                <span>{copy.contactSalesNote || "Enterprise pricing on request"}</span>
               </>
             ) : (
               <>
                 <strong>
-                  {formatGbp(plan.prices[term])}
-                  <small> / month</small>
+                  {formatGbp(plan.prices?.[term] ?? "")}
+                  <small> {copy.priceSuffix || "/ month"}</small>
                 </strong>
                 <span>{termLabel}</span>
               </>
             )}
           </div>
           <ul className="plan-card__features">
-            {plan.features.map((feature) => (
+            {(plan.features || []).map((feature) => (
               <li key={feature}>
                 <CheckCircle2 size={15} />
                 <span>{feature}</span>
@@ -154,20 +161,25 @@ export function PlanCards({ term, compact = false }) {
           </ul>
           <div className="plan-card__cta">
             {plan.contactSales ? (
-              <a href="mailto:sales@safehyre.co.uk" className="btn-secondary">
-                Contact sales <ArrowRight size={14} />
+              <a href={salesHref} className="btn-secondary">
+                {copy.contactSalesCta || "Contact sales"} <ArrowRight size={14} />
               </a>
             ) : (
-              <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" className={plan.popular ? "btn-primary" : "btn-secondary"}>
-                <Calendar size={14} /> Book a Demo
+              <a
+                href={calendlyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={plan.popular ? "btn-primary" : "btn-secondary"}
+              >
+                <Calendar size={14} /> {copy.bookDemoLabel || "Book a Demo"}
               </a>
             )}
           </div>
           {compact ? null : (
             <p className="plan-card__note">
               {plan.contactSales
-                ? "Tailored applicant volume, users, integrations and support."
-                : "Billed monthly. Organisation accounts are set up in the SafeHyre software."}
+                ? copy.enterpriseNote || "Tailored applicant volume, users, integrations and support."
+                : copy.billedNote || "Billed monthly. Organisation accounts are set up in the SafeHyre software."}
             </p>
           )}
         </article>
