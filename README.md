@@ -79,7 +79,7 @@ Website Admin is not organisation login, and it is not applicant or employee sig
 
 Only the one configured admin can sign in. There is no sign-up or registration. Dashboard screens stay behind that sign-in, and every save or upload is checked on the server. If `ADMIN_USERNAME`, `ADMIN_PASSWORD`, or `ADMIN_SESSION_SECRET` is missing, sign-in fails closed. Repeated wrong passwords are limited for 15 minutes after 5 failed attempts.
 
-An admin can edit headings, paragraphs, buttons, links, pictures, alt text, and lists on every public page, including shared header and footer details. Organisation plans are shared, so a price or feature change appears on both the homepage and the Plans page. Each page also has an optional picture and optional key points. Those blocks stay hidden until they are filled in.
+Website Admin edits eight sections only: Home, Plans, Software, Team, Blog, Testimonials, FAQ, and Contact. Header, footer, How it works, Roles, and Sectors stay on their built-in defaults. Organisation plans are shared, so a price or feature change appears on both the homepage and the Plans page. Home can also take an optional picture and key points. Those blocks stay hidden until they are filled in.
 
 Saved text and uploaded pictures are stored on the server, so every visitor sees the same published content. The public site keeps the built-in default content if storage or the API is unavailable.
 

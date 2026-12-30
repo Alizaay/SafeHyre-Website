@@ -1,25 +1,24 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
-  Building2,
   CircleHelp,
   FileText,
   HelpCircle,
+  Home,
   LayoutDashboard,
   LogOut,
   Mail,
   Menu,
   MessageSquareQuote,
   Newspaper,
-  Route,
-  Settings2,
   Users,
   Eye,
   EyeOff,
   LogIn,
 } from "lucide-react";
 import { DEFAULT_CONTENT, PAGE_DEFAULT_KEYS } from "../content/defaults.js";
-import { mergeContent, clone } from "../content/merge.js";
+import { clone } from "../content/merge.js";
+import { normalizeContent } from "../content/normalize.js";
 import { useRouter } from "../site/router.jsx";
 import { FieldList } from "./Fields.jsx";
 import { slugify } from "./paths.js";
@@ -27,12 +26,8 @@ import { ADMIN_PAGES, PLAN_CATALOGUE_SECTIONS } from "./schema.js";
 import "./admin.css";
 
 const PAGE_KEY = {
-  site: "site",
   home: "home",
   software: "software",
-  howItWorks: "howItWorks",
-  roles: "roles",
-  sectors: "sectors",
   plans: "plansPage",
   team: "team",
   blog: "blog",
@@ -42,12 +37,8 @@ const PAGE_KEY = {
 };
 
 const PAGE_ICONS = {
-  site: Settings2,
-  home: LayoutDashboard,
+  home: Home,
   software: FileText,
-  howItWorks: Route,
-  roles: Users,
-  sectors: Building2,
   plans: BookOpen,
   team: Users,
   blog: Newspaper,
@@ -91,7 +82,7 @@ export default function AdminApp() {
     fetch("/api/content", { credentials: "same-origin" })
       .then((response) => (response.ok ? response.json() : null))
       .then((data) => {
-        const next = mergeContent(DEFAULT_CONTENT, data?.content);
+        const next = normalizeContent(data?.content);
         setContent(next);
         setSaved(clone(next));
       })
@@ -208,7 +199,7 @@ export default function AdminApp() {
                     const key = PAGE_KEY[page.id] || PAGE_DEFAULT_KEYS[page.id];
                     let next = { ...content, [key]: clone(DEFAULT_CONTENT[key]) };
                     if (page.sharedPlans) next = { ...next, plans: clone(DEFAULT_CONTENT.plans) };
-                    setContent(next);
+                    setContent(normalizeContent(next));
                     setNotice("This page was reset in the editor. Save to publish the original content.");
                   }}
                 >
@@ -220,7 +211,7 @@ export default function AdminApp() {
                   onClick={async () => {
                     setError("");
                     setNotice("");
-                    const next = prepareContent(content);
+                    const next = prepareContent(normalizeContent(content));
                     try {
                       const response = await fetch("/api/content", {
                         method: "PUT",
@@ -273,12 +264,14 @@ export default function AdminApp() {
 
 function Dashboard({ content, onOpen }) {
   const counts = [
-    { label: "Editable pages", value: ADMIN_PAGES.length, icon: LayoutDashboard },
-    { label: "Blog posts", value: content.blog?.posts?.length || 0, icon: Newspaper },
-    { label: "FAQ answers", value: content.faq?.items?.length || 0, icon: HelpCircle },
+    { label: "Editable sections", value: ADMIN_PAGES.length, icon: Home },
     { label: "Organisation plans", value: content.plans?.items?.length || 0, icon: BookOpen },
+    { label: "Software screenshots", value: content.software?.shots?.length || 0, icon: FileText },
     { label: "Team cards", value: content.team?.members?.length || 0, icon: Users },
+    { label: "Blog posts", value: content.blog?.posts?.length || 0, icon: Newspaper },
     { label: "Example situations", value: content.testimonials?.items?.length || 0, icon: MessageSquareQuote },
+    { label: "FAQ answers", value: content.faq?.items?.length || 0, icon: HelpCircle },
+    { label: "Contact cards", value: content.contact?.cards?.length || 0, icon: Mail },
   ];
 
   return (

@@ -849,6 +849,9 @@ export const DEFAULT_CONTENT = {
   contact: {
     title: "Contact — SafeHyre",
     kicker: "Contact",
+    calendlyUrl: "",
+    salesEmail: "sales@safehyre.co.uk",
+    supportEmail: "support@safehyre.co.uk",
     heading: "Who to write to.",
     lede: "Contact is a page on this website. Use it to book a demo or write to SafeHyre. Sending a message does not create an organisation account.",
     defines: "The three ways to reach SafeHyre: a demo, sales, and support for an existing workspace.",
