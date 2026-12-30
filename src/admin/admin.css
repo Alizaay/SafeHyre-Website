@@ -432,6 +432,29 @@
   border: 1px solid var(--admin-border);
 }
 
+.admin-image__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.admin-image__actions .admin-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.admin-image__actions input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.admin-card > .admin-btn {
+  margin-top: 0.8rem;
+  justify-self: start;
+}
+
 .admin-banner {
   margin: 0 0 1rem;
   padding: 0.8rem 0.95rem;

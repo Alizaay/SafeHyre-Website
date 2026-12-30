@@ -81,6 +81,8 @@ Only the one configured admin can sign in. There is no sign-up or registration. 
 
 Website Admin edits eight sections only: Home, Plans, Software, Team, Blog, Testimonials, FAQ, and Contact. Header, footer, How it works, Roles, and Sectors stay on their built-in defaults. Organisation plans are shared, so a price or feature change appears on both the homepage and the Plans page. Home can also take an optional picture and key points. Those blocks stay hidden until they are filled in.
 
+Pictures are changed with Upload picture, Replace picture, and Remove picture. Lists use Add new, Edit, and Delete. Save publishes those changes.
+
 Saved text and uploaded pictures are stored on the server, so every visitor sees the same published content. The public site keeps the built-in default content if storage or the API is unavailable.
 
 ### Why this storage

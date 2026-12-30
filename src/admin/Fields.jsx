@@ -48,90 +48,156 @@ function Field({ data, field, onChange }) {
 
 function StringsField({ data, field, onChange }) {
   const items = getPath(data, field.path) || [];
+  const [openIndex, setOpenIndex] = useState(null);
   const update = (next) => onChange(setPath(data, field.path, next));
+
+  const addItem = () => {
+    update([...items, ""]);
+    setOpenIndex(items.length);
+  };
+
+  const deleteItem = (index) => {
+    if (!window.confirm("Delete this item?")) return;
+    update(items.filter((_, i) => i !== index));
+    setOpenIndex((current) => {
+      if (current == null) return null;
+      if (current === index) return null;
+      return current > index ? current - 1 : current;
+    });
+  };
+
   return (
     <div className="admin-list">
       <div className="admin-list__head">
         <strong>{field.label}</strong>
-        <button type="button" className="admin-btn admin-btn--ghost" onClick={() => update([...items, ""])}>
-          {field.addLabel || "Add"}
+        <button type="button" className="admin-btn" onClick={addItem}>
+          Add new
         </button>
       </div>
-      {items.map((item, index) => (
-        <div className="admin-list__row" key={`${field.path}-${index}`}>
-          {field.multiline ? (
-            <textarea
-              rows={3}
-              value={item}
-              onChange={(event) => update(items.map((entry, i) => (i === index ? event.target.value : entry)))}
-            />
-          ) : (
-            <input
-              type="text"
-              value={item}
-              onChange={(event) => update(items.map((entry, i) => (i === index ? event.target.value : entry)))}
-            />
-          )}
-          <ListButtons
-            index={index}
-            total={items.length}
-            onMove={(dir) => update(moveItem(items, index, dir))}
-            onRemove={() => update(items.filter((_, i) => i !== index))}
-          />
-        </div>
-      ))}
+      {items.map((item, index) => {
+        const open = openIndex === index;
+        return (
+          <article className="admin-card" key={`${field.path}-${index}`}>
+            <div className="admin-list__head">
+              <h3>{item || `Item ${index + 1}`}</h3>
+              <ItemButtons
+                index={index}
+                total={items.length}
+                editing={open}
+                onEdit={() => setOpenIndex(open ? null : index)}
+                onMove={(dir) => {
+                  update(moveItem(items, index, dir));
+                  setOpenIndex((current) => (current === index ? index + dir : current));
+                }}
+                onDelete={() => deleteItem(index)}
+              />
+            </div>
+            {open ? (
+              <div className="admin-fields">
+                {field.multiline ? (
+                  <textarea
+                    rows={3}
+                    value={item}
+                    onChange={(event) => update(items.map((entry, i) => (i === index ? event.target.value : entry)))}
+                  />
+                ) : (
+                  <input
+                    type="text"
+                    value={item}
+                    onChange={(event) => update(items.map((entry, i) => (i === index ? event.target.value : entry)))}
+                  />
+                )}
+                <button type="button" className="admin-btn admin-btn--ghost" onClick={() => setOpenIndex(null)}>
+                  Done
+                </button>
+              </div>
+            ) : null}
+          </article>
+        );
+      })}
     </div>
   );
 }
 
 function ListField({ data, field, onChange }) {
   const items = getPath(data, field.path) || [];
+  const [openIndex, setOpenIndex] = useState(null);
   const update = (next) => onChange(setPath(data, field.path, next));
+
+  const addItem = () => {
+    update([...items, JSON.parse(JSON.stringify(field.blank || {}))]);
+    setOpenIndex(items.length);
+  };
+
+  const deleteItem = (index) => {
+    if (!window.confirm("Delete this item?")) return;
+    update(items.filter((_, i) => i !== index));
+    setOpenIndex((current) => {
+      if (current == null) return null;
+      if (current === index) return null;
+      return current > index ? current - 1 : current;
+    });
+  };
+
   return (
     <div className="admin-list">
       <div className="admin-list__head">
         <strong>{field.label}</strong>
-        <button
-          type="button"
-          className="admin-btn admin-btn--ghost"
-          onClick={() => update([...items, JSON.parse(JSON.stringify(field.blank || {}))])}
-        >
-          {field.addLabel || "Add"}
+        <button type="button" className="admin-btn" onClick={addItem}>
+          Add new
         </button>
       </div>
-      {items.map((item, index) => (
-        <article className="admin-card" key={`${field.path}-${index}`}>
-          <div className="admin-list__head">
-            <h3>{field.itemLabel ? field.itemLabel(item, index) : `Item ${index + 1}`}</h3>
-            <ListButtons
-              index={index}
-              total={items.length}
-              onMove={(dir) => update(moveItem(items, index, dir))}
-              onRemove={() => update(items.filter((_, i) => i !== index))}
-            />
-          </div>
-          <FieldList
-            data={item}
-            fields={field.fields}
-            onChange={(nextItem) => update(items.map((entry, i) => (i === index ? nextItem : entry)))}
-          />
-        </article>
-      ))}
+      {items.map((item, index) => {
+        const open = openIndex === index;
+        return (
+          <article className="admin-card" key={`${field.path}-${index}`}>
+            <div className="admin-list__head">
+              <h3>{field.itemLabel ? field.itemLabel(item, index) || `Item ${index + 1}` : `Item ${index + 1}`}</h3>
+              <ItemButtons
+                index={index}
+                total={items.length}
+                editing={open}
+                onEdit={() => setOpenIndex(open ? null : index)}
+                onMove={(dir) => {
+                  update(moveItem(items, index, dir));
+                  setOpenIndex((current) => (current === index ? index + dir : current));
+                }}
+                onDelete={() => deleteItem(index)}
+              />
+            </div>
+            {open ? (
+              <>
+                <FieldList
+                  data={item}
+                  fields={field.fields}
+                  onChange={(nextItem) => update(items.map((entry, i) => (i === index ? nextItem : entry)))}
+                />
+                <button type="button" className="admin-btn admin-btn--ghost" onClick={() => setOpenIndex(null)}>
+                  Done
+                </button>
+              </>
+            ) : null}
+          </article>
+        );
+      })}
     </div>
   );
 }
 
-function ListButtons({ index, total, onMove, onRemove }) {
+function ItemButtons({ index, total, editing, onEdit, onMove, onDelete }) {
   return (
     <div className="admin-list__actions">
+      <button type="button" className="admin-btn admin-btn--ghost" onClick={onEdit}>
+        {editing ? "Done" : "Edit"}
+      </button>
       <button type="button" className="admin-btn admin-btn--ghost" disabled={index === 0} onClick={() => onMove(-1)}>
-        Up
+        Move up
       </button>
       <button type="button" className="admin-btn admin-btn--ghost" disabled={index === total - 1} onClick={() => onMove(1)}>
-        Down
+        Move down
       </button>
-      <button type="button" className="admin-btn admin-btn--danger" onClick={onRemove}>
-        Remove
+      <button type="button" className="admin-btn admin-btn--danger" onClick={onDelete}>
+        Delete
       </button>
     </div>
   );
@@ -153,13 +219,13 @@ function ImageField({ data, field, onChange }) {
       const response = await fetch("/api/upload", { method: "POST", body, credentials: "same-origin" });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
-        setStatus(payload.error || "The image could not be uploaded.");
+        setStatus(payload.error || "The picture could not be uploaded.");
         return;
       }
       onChange(setPath(data, field.src, payload.src));
-      setStatus("Image uploaded. Save the page to publish it.");
+      setStatus("Picture uploaded. Save the page to publish it.");
     } catch {
-      setStatus("The image could not be uploaded.");
+      setStatus("The picture could not be uploaded.");
     } finally {
       setBusy(false);
     }
@@ -169,22 +235,35 @@ function ImageField({ data, field, onChange }) {
     <div className="admin-image">
       <span className="admin-field__label">{field.label}</span>
       {src ? <img src={src} alt={alt || "Preview"} className="admin-image__preview" /> : <p className="admin-muted">No picture yet.</p>}
-      <label className="admin-field">
-        <span>Picture address</span>
-        <input type="text" value={src} onChange={(event) => onChange(setPath(data, field.src, event.target.value))} />
-      </label>
+      <div className="admin-image__actions">
+        <label className="admin-btn">
+          {busy ? "Uploading…" : src ? "Replace picture" : "Upload picture"}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            disabled={busy}
+            onChange={(event) => {
+              upload(event.target.files?.[0]);
+              event.target.value = "";
+            }}
+          />
+        </label>
+        {src ? (
+          <button
+            type="button"
+            className="admin-btn admin-btn--danger"
+            onClick={() => {
+              onChange(setPath(data, field.src, ""));
+              setStatus("Picture removed. Save the page to publish it.");
+            }}
+          >
+            Remove picture
+          </button>
+        ) : null}
+      </div>
       <label className="admin-field">
         <span>Alt text</span>
         <input type="text" value={alt} onChange={(event) => onChange(setPath(data, field.alt, event.target.value))} />
-      </label>
-      <label className="admin-file">
-        <span>{busy ? "Uploading…" : "Upload or replace picture"}</span>
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif"
-          disabled={busy}
-          onChange={(event) => upload(event.target.files?.[0])}
-        />
       </label>
       {status ? <p className="admin-muted">{status}</p> : null}
     </div>

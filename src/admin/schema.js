@@ -307,7 +307,7 @@ export const ADMIN_PAGES = [
       {
         title: "Contact details",
         fields: [
-          { type: "link", label: "Book a Demo link", path: "calendlyUrl" },
+          { type: "link", label: "Booking link", path: "calendlyUrl" },
           { type: "text", label: "Sales email", path: "salesEmail" },
           { type: "text", label: "Support email", path: "supportEmail" },
           {
