@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { getPath, moveItem, setPath } from "./paths.js";
+import { prepareImageForUpload } from "./prepareImage.js";
 
 export function FieldList({ data, fields, onChange }) {
   return (
@@ -207,25 +208,31 @@ function ImageField({ data, field, onChange }) {
   const src = getPath(data, field.src) || "";
   const alt = getPath(data, field.alt) || "";
   const [status, setStatus] = useState("");
+  const [statusKind, setStatusKind] = useState("");
   const [busy, setBusy] = useState(false);
 
   const upload = async (file) => {
     if (!file) return;
     setBusy(true);
     setStatus("");
+    setStatusKind("");
     try {
+      const prepared = await prepareImageForUpload(file);
       const body = new FormData();
-      body.append("file", file);
+      body.append("file", prepared);
       const response = await fetch("/api/upload", { method: "POST", body, credentials: "same-origin" });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
         setStatus(payload.error || "The picture could not be uploaded.");
+        setStatusKind("error");
         return;
       }
       onChange(setPath(data, field.src, payload.src));
       setStatus("Picture uploaded. Save the page to publish it.");
-    } catch {
-      setStatus("The picture could not be uploaded.");
+      setStatusKind("ok");
+    } catch (error) {
+      setStatus(error?.message || "The picture could not be uploaded.");
+      setStatusKind("error");
     } finally {
       setBusy(false);
     }
@@ -240,7 +247,7 @@ function ImageField({ data, field, onChange }) {
           {busy ? "Uploading…" : src ? "Replace picture" : "Upload picture"}
           <input
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
+            accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,.heic,.heif"
             disabled={busy}
             onChange={(event) => {
               upload(event.target.files?.[0]);
@@ -255,6 +262,7 @@ function ImageField({ data, field, onChange }) {
             onClick={() => {
               onChange(setPath(data, field.src, ""));
               setStatus("Picture removed. Save the page to publish it.");
+              setStatusKind("ok");
             }}
           >
             Remove picture
@@ -265,7 +273,11 @@ function ImageField({ data, field, onChange }) {
         <span>Alt text</span>
         <input type="text" value={alt} onChange={(event) => onChange(setPath(data, field.alt, event.target.value))} />
       </label>
-      {status ? <p className="admin-muted">{status}</p> : null}
+      {status ? (
+        <p className={statusKind === "error" ? "admin-banner admin-banner--bad" : "admin-muted"} role={statusKind === "error" ? "alert" : undefined}>
+          {status}
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -241,8 +241,9 @@ export async function handleApi(req, res) {
       return;
     }
 
-    if (pathname.startsWith("/api/media/") && method === "GET") {
-      const id = decodeURIComponent(pathname.slice("/api/media/".length));
+    if ((pathname === "/api/media" || pathname.startsWith("/api/media/")) && method === "GET") {
+      const { mediaIdFromRequest } = await import("./media-id.js");
+      const id = mediaIdFromRequest(req.url || pathname);
       const file = await readUpload(id);
       if (!file) {
         json(res, 404, { error: "Image not found." });
