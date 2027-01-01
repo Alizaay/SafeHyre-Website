@@ -1,6 +1,9 @@
-import fs from "node:fs/promises";
+import fs from "node:fs";
+import fsp from "node:fs/promises";
 import path from "node:path";
+import { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
+import { parseByteRange } from "./range.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DATA_DIR = path.join(ROOT, ".data");
@@ -75,6 +78,61 @@ async function streamToBuffer(stream) {
   return Buffer.concat(chunks);
 }
 
+async function blobHead(pathname) {
+  const { head } = await blobSdk();
+  const access = blobAccess || "private";
+  const order = access === "public" ? ["public", "private"] : ["private", "public"];
+  for (const mode of order) {
+    try {
+      const meta = await head(pathname, { access: mode });
+      if (meta) {
+        blobAccess = mode;
+        return { ...meta, access: mode };
+      }
+    } catch {
+      // Try the other access mode.
+    }
+  }
+  return null;
+}
+
+async function blobOpen(pathname, rangeHeader) {
+  const { get } = await blobSdk();
+  const meta = await blobHead(pathname);
+  if (!meta) return null;
+  const size = Number(meta.size) || 0;
+  const range = parseByteRange(rangeHeader, size);
+  if (rangeHeader && !range) {
+    return { unsatisfiable: true, size, contentType: meta.contentType || "application/octet-stream" };
+  }
+
+  const headers = {};
+  if (rangeHeader) headers.Range = rangeHeader;
+  const order = meta.access === "public" ? ["public", "private"] : ["private", "public"];
+  for (const mode of order) {
+    try {
+      const result = await get(pathname, { access: mode, useCache: false, headers });
+      if (result?.stream) {
+        blobAccess = mode;
+        const contentRange = result.headers?.get?.("content-range") || "";
+        const partial = Boolean(rangeHeader && contentRange);
+        return {
+          stream: result.stream,
+          contentType: result.blob?.contentType || meta.contentType || "application/octet-stream",
+          size: partial ? size : Number(result.blob?.size) || size,
+          start: partial && range ? range.start : 0,
+          end: partial && range ? range.end : Math.max(0, (Number(result.blob?.size) || size) - 1),
+          partial,
+          contentRange: partial ? contentRange : "",
+        };
+      }
+    } catch {
+      // Try the other access mode.
+    }
+  }
+  return null;
+}
+
 async function blobRead(pathname) {
   const { get, head } = await blobSdk();
   const access = blobAccess || "private";
@@ -115,7 +173,7 @@ async function blobRead(pathname) {
 }
 
 async function ensureLocalDirs() {
-  await fs.mkdir(UPLOAD_DIR, { recursive: true });
+  await fsp.mkdir(UPLOAD_DIR, { recursive: true });
 }
 
 export async function readSavedContent() {
@@ -127,7 +185,7 @@ export async function readSavedContent() {
       if (!file) return null;
       return JSON.parse(file.buffer.toString("utf8"));
     }
-    const raw = await fs.readFile(CONTENT_FILE, "utf8");
+    const raw = await fsp.readFile(CONTENT_FILE, "utf8");
     return JSON.parse(raw);
   } catch (error) {
     if (error && (error.code === "ENOENT" || error.name === "BlobNotFoundError")) return null;
@@ -148,7 +206,7 @@ export async function writeSavedContent(content) {
     return;
   }
   await ensureLocalDirs();
-  await fs.writeFile(CONTENT_FILE, body, "utf8");
+  await fsp.writeFile(CONTENT_FILE, body, "utf8");
 }
 
 export async function saveUpload(id, buffer, mime) {
@@ -163,8 +221,8 @@ export async function saveUpload(id, buffer, mime) {
     return `/api/media/${id}`;
   }
   await ensureLocalDirs();
-  await fs.writeFile(path.join(UPLOAD_DIR, id), buffer);
-  await fs.writeFile(path.join(UPLOAD_DIR, `${id}.type`), mime, "utf8");
+  await fsp.writeFile(path.join(UPLOAD_DIR, id), buffer);
+  await fsp.writeFile(path.join(UPLOAD_DIR, `${id}.type`), mime, "utf8");
   return `/api/media/${id}`;
 }
 
@@ -177,7 +235,7 @@ export async function readLoginAttempts() {
       if (!file) return {};
       return JSON.parse(file.buffer.toString("utf8"));
     }
-    const raw = await fs.readFile(ATTEMPTS_FILE, "utf8");
+    const raw = await fsp.readFile(ATTEMPTS_FILE, "utf8");
     return JSON.parse(raw);
   } catch {
     return {};
@@ -193,7 +251,7 @@ export async function writeLoginAttempts(attempts) {
     return;
   }
   await ensureLocalDirs();
-  await fs.writeFile(ATTEMPTS_FILE, body, "utf8");
+  await fsp.writeFile(ATTEMPTS_FILE, body, "utf8");
 }
 
 export async function readUpload(id) {
@@ -204,10 +262,10 @@ export async function readUpload(id) {
     if (mode === "blob") {
       return blobRead(`safehyre/media/${id}`);
     }
-    const buffer = await fs.readFile(path.join(UPLOAD_DIR, id));
+    const buffer = await fsp.readFile(path.join(UPLOAD_DIR, id));
     let contentType = "application/octet-stream";
     try {
-      contentType = (await fs.readFile(path.join(UPLOAD_DIR, `${id}.type`), "utf8")).trim();
+      contentType = (await fsp.readFile(path.join(UPLOAD_DIR, `${id}.type`), "utf8")).trim();
     } catch {
       // Keep the default type if the sidecar is missing.
     }
@@ -215,4 +273,49 @@ export async function readUpload(id) {
   } catch {
     return null;
   }
+}
+
+async function localType(id) {
+  try {
+    return (await fsp.readFile(path.join(UPLOAD_DIR, `${id}.type`), "utf8")).trim();
+  } catch {
+    return "application/octet-stream";
+  }
+}
+
+export async function openUpload(id, rangeHeader = "") {
+  if (!/^[a-zA-Z0-9._-]+$/.test(id)) return null;
+  const mode = storageMode();
+  if (mode === "unconfigured") return null;
+  try {
+    if (mode === "blob") {
+      return blobOpen(`safehyre/media/${id}`, rangeHeader);
+    }
+    const filePath = path.join(UPLOAD_DIR, id);
+    const stat = await fsp.stat(filePath);
+    const size = stat.size;
+    const range = parseByteRange(rangeHeader, size);
+    if (rangeHeader && !range) {
+      return { unsatisfiable: true, size, contentType: await localType(id) };
+    }
+    const start = range.start;
+    const end = range.end;
+    return {
+      stream: fs.createReadStream(filePath, { start, end }),
+      contentType: await localType(id),
+      size,
+      start,
+      end,
+      partial: Boolean(rangeHeader),
+      contentRange: rangeHeader ? `bytes ${start}-${end}/${size}` : "",
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function nodeStream(stream) {
+  if (!stream) return null;
+  if (typeof stream.pipe === "function") return stream;
+  return Readable.fromWeb(stream);
 }

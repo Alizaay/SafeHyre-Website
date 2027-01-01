@@ -1,23 +1,16 @@
 import { CheckCircle2 } from "lucide-react";
-import { safeImageSrc } from "./safe.js";
+import MediaGallery from "../components/MediaGallery.jsx";
+import { galleryFromImages } from "./media.js";
 
-export default function OptionalExtras({ image, points }) {
-  const src = safeImageSrc(image?.src);
+export default function OptionalExtras({ image, images, points }) {
+  const gallery = galleryFromImages(images, image?.src, image?.alt);
   const items = (points || []).filter((item) => item && (item.title || item.text));
-  if (!src && items.length === 0) return null;
+  if (!gallery.length && items.length === 0) return null;
 
   return (
     <section className="site-section optional-extras">
       <div className="site-wrap">
-        {src ? (
-          <img
-            src={src}
-            alt={image?.alt || ""}
-            className="optional-extras__image"
-            loading="lazy"
-            decoding="async"
-          />
-        ) : null}
+        {gallery.length ? <MediaGallery items={gallery} variant="article" label="Optional pictures" /> : null}
         {items.length ? (
           <ul className="optional-extras__points">
             {items.map((item, index) => (

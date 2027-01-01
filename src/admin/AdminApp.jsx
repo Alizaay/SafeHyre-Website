@@ -17,6 +17,7 @@ import {
   LogIn,
 } from "lucide-react";
 import { DEFAULT_CONTENT, PAGE_DEFAULT_KEYS } from "../content/defaults.js";
+import { migrateContentMedia } from "../content/media.js";
 import { clone } from "../content/merge.js";
 import { normalizeContent } from "../content/normalize.js";
 import { useRouter } from "../site/router.jsx";
@@ -440,5 +441,5 @@ function prepareContent(content) {
     ...pack,
     id: slugify(pack.id || pack.name) || `pack-${index + 1}`,
   }));
-  return next;
+  return migrateContentMedia(next, DEFAULT_CONTENT);
 }

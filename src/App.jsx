@@ -82,7 +82,7 @@ function Site() {
 
 function HomeExtras() {
   const { content } = useContent();
-  return <OptionalExtras image={content.home.optionalImage} points={content.home.optionalPoints} />;
+  return <OptionalExtras image={content.home.optionalImage} images={content.home.optionalImages} points={content.home.optionalPoints} />;
 }
 
 function TopNav() {

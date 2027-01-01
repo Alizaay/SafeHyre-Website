@@ -1,4 +1,5 @@
 import { DEFAULT_CONTENT } from "./defaults.js";
+import { migrateContentMedia } from "./media.js";
 import { clone, mergeContent } from "./merge.js";
 
 const TECHNICAL_FIELDS = [
@@ -61,5 +62,5 @@ export function normalizeContent(saved) {
   merged.contact.salesEmail = salesEmail;
   merged.contact.supportEmail = supportEmail;
   merged.testimonials.exampleLabel = DEFAULT_CONTENT.testimonials.exampleLabel;
-  return merged;
+  return migrateContentMedia(merged, DEFAULT_CONTENT);
 }

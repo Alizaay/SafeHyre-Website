@@ -1,24 +1,17 @@
+import MediaGallery from "./MediaGallery.jsx";
 import { useContent } from "../content/ContentContext.jsx";
-import { safeImageSrc } from "../content/safe.js";
+import { galleryFromImages } from "../content/media.js";
 
 export default function HeroPreview() {
   const { content } = useContent();
   const hero = content.home.hero;
-  const portrait = safeImageSrc(hero.portraitSrc, "/hero/hero-portrait.webp");
+  const portraits = galleryFromImages(hero.portraits, hero.portraitSrc || "/hero/hero-portrait.webp", hero.portraitAlt);
 
   return (
     <section className="preview-hero" aria-label="SafeHyre recruitment overview preview">
       <div className="preview-hero__inner">
         <div className="preview-hero__frame">
-          <img
-            src={portrait}
-            alt={hero.portraitAlt}
-            className="preview-hero__photo"
-            width="864"
-            height="1152"
-            decoding="async"
-            fetchPriority="high"
-          />
+          <MediaGallery items={portraits} variant="hero" lazy={false} label="Homepage portraits" />
           <div className="preview-hero__wash" aria-hidden="true" />
 
           <article className="preview-card">

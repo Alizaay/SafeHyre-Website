@@ -432,6 +432,65 @@
   border: 1px solid var(--admin-border);
 }
 
+.admin-thumbs {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.admin-thumb {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.7rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.admin-thumb__preview {
+  display: block;
+  width: 100%;
+  max-width: 16rem;
+  padding: 0;
+  border: 0;
+  background: #eaf8f7;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.admin-thumb__preview img,
+.admin-thumb__preview video {
+  display: block;
+  width: 100%;
+  max-height: 10rem;
+  object-fit: cover;
+}
+
+.admin-progress {
+  position: relative;
+  height: 0.7rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.admin-progress span {
+  display: block;
+  height: 100%;
+  background: #0aa5a0;
+}
+
+.admin-progress em {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.65rem;
+  font-style: normal;
+  font-weight: 700;
+  color: #0b1f35;
+}
+
 .admin-image__actions {
   display: flex;
   flex-wrap: wrap;

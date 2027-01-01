@@ -7,7 +7,7 @@ import { safeHref } from "./safe.js";
 const ContentContext = createContext(null);
 
 export function ContentProvider({ children }) {
-  const [content, setContent] = useState(DEFAULT_CONTENT);
+  const [content, setContent] = useState(() => normalizeContent(DEFAULT_CONTENT));
 
   useEffect(() => {
     let cancelled = false;

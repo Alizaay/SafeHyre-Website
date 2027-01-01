@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Calendar, CheckCircle2 } from "lucide-react";
 import { SOFTWARE_ROUTES } from "../config/software.js";
+import MediaGallery from "../components/MediaGallery.jsx";
 import { PlanCards, TermSelector, formatGbp } from "../components/OrganisationPlans.jsx";
 import { useContent } from "../content/ContentContext.jsx";
 import { iconFor } from "../content/icons.js";
+import { galleryFromImages, galleryFromShot } from "../content/media.js";
 import OptionalExtras from "../content/OptionalExtras.jsx";
-import { resolveHref, safeHref, safeImageSrc } from "../content/safe.js";
+import { resolveHref, safeHref } from "../content/safe.js";
 import { SiteLink, useRouter } from "./router.jsx";
 
 export function usePageTitle() {
@@ -160,13 +162,11 @@ function SoftwarePage() {
                     <span />
                     <em>{page.shotChrome}</em>
                   </div>
-                  <img
-                    src={safeImageSrc(shot.src)}
-                    alt={shot.alt}
-                    width="2400"
-                    height="1500"
-                    loading={index === 0 ? "eager" : "lazy"}
-                    decoding="async"
+                  <MediaGallery
+                    items={galleryFromShot(shot)}
+                    variant="software"
+                    lazy={index !== 0}
+                    label={shot.title || "Software screenshots and videos"}
                   />
                   <figcaption>
                     <strong>{shot.title}</strong>
@@ -198,7 +198,7 @@ function SoftwarePage() {
           <PageClose title={page.closeTitle} text={page.closeText} />
         </div>
       </section>
-      <OptionalExtras image={page.optionalImage} points={page.optionalPoints} />
+      <OptionalExtras image={page.optionalImage} images={page.optionalImages} points={page.optionalPoints} />
     </>
   );
 }
@@ -223,7 +223,7 @@ function HowPage() {
           <PageClose title={page.closeTitle} text={page.closeText} />
         </div>
       </section>
-      <OptionalExtras image={page.optionalImage} points={page.optionalPoints} />
+      <OptionalExtras image={page.optionalImage} images={page.optionalImages} points={page.optionalPoints} />
     </>
   );
 }
@@ -270,7 +270,7 @@ function RolesPage() {
           <PageClose title={page.closeTitle} text={page.closeText} />
         </div>
       </section>
-      <OptionalExtras image={page.optionalImage} points={page.optionalPoints} />
+      <OptionalExtras image={page.optionalImage} images={page.optionalImages} points={page.optionalPoints} />
     </>
   );
 }
@@ -300,7 +300,7 @@ function SectorsPage() {
           <PageClose title={page.closeTitle} text={page.closeText} />
         </div>
       </section>
-      <OptionalExtras image={page.optionalImage} points={page.optionalPoints} />
+      <OptionalExtras image={page.optionalImage} images={page.optionalImages} points={page.optionalPoints} />
     </>
   );
 }
@@ -317,14 +317,10 @@ function TeamPage() {
             const Icon = iconFor(group.icon);
             return (
               <article key={group.name} className="team-card media-card">
-                <img
-                  src={safeImageSrc(group.image)}
-                  alt={group.imageAlt}
-                  className="media-card__image"
-                  width="1152"
-                  height="864"
-                  loading="lazy"
-                  decoding="async"
+                <MediaGallery
+                  items={galleryFromImages(group.images, group.image, group.imageAlt)}
+                  variant="card"
+                  label={group.name}
                 />
                 <div className="media-card__body p-7">
                   <span className="icon-well mb-4">
@@ -342,7 +338,7 @@ function TeamPage() {
           <PageClose title={page.closeTitle} text={page.closeText} />
         </div>
       </section>
-      <OptionalExtras image={page.optionalImage} points={page.optionalPoints} />
+      <OptionalExtras image={page.optionalImage} images={page.optionalImages} points={page.optionalPoints} />
     </>
   );
 }
@@ -358,13 +354,10 @@ function TestimonialsPage() {
           {(page.items || []).map((item) => (
             <article key={item.role} className="story-card media-card">
               <div className="story-card__media">
-                <img
-                  src={safeImageSrc(item.image)}
-                  alt={item.imageAlt}
-                  width="1152"
-                  height="864"
-                  loading="lazy"
-                  decoding="async"
+                <MediaGallery
+                  items={galleryFromImages(item.images, item.image, item.imageAlt)}
+                  variant="card"
+                  label={item.role}
                 />
                 <span className="chip chip-neutral story-card__chip">{page.exampleLabel}</span>
               </div>
@@ -381,7 +374,7 @@ function TestimonialsPage() {
           <PageClose title={page.closeTitle} text={page.closeText} />
         </div>
       </section>
-      <OptionalExtras image={page.optionalImage} points={page.optionalPoints} />
+      <OptionalExtras image={page.optionalImage} images={page.optionalImages} points={page.optionalPoints} />
     </>
   );
 }
@@ -395,15 +388,11 @@ function BlogPage() {
       <section className="page-body">
         <div className="site-wrap grid md:grid-cols-3 gap-4">
           {(page.posts || []).map((post) => (
-            <SiteLink key={post.slug} to={`/blog/${post.slug}`} className="blog-card site-link-card media-card">
-              <img
-                src={safeImageSrc(post.image)}
-                alt={post.imageAlt}
-                className="media-card__image media-card__image--wide"
-                width="1280"
-                height="720"
-                loading="lazy"
-                decoding="async"
+            <article key={post.slug} className="blog-card media-card">
+              <MediaGallery
+                items={galleryFromImages(post.images, post.image, post.imageAlt)}
+                variant="wide"
+                label={post.title}
               />
               <div className="media-card__body p-7">
                 <div className="h-1.5 w-16 rounded-full bg-[#0AA5A0] mb-5" />
@@ -412,15 +401,15 @@ function BlogPage() {
                 </div>
                 <h2 className="font-display font-bold text-xl text-[#0B1F35] mt-3">{post.title}</h2>
                 <p className="text-sm text-[#34465D] mt-3 leading-relaxed">{post.summary}</p>
-                <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-[#0AA5A0]">
+                <SiteLink to={`/blog/${post.slug}`} className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-[#0AA5A0]">
                   {page.readLabel} <ArrowRight size={14} />
-                </span>
+                </SiteLink>
               </div>
-            </SiteLink>
+            </article>
           ))}
         </div>
       </section>
-      <OptionalExtras image={page.optionalImage} points={page.optionalPoints} />
+      <OptionalExtras image={page.optionalImage} images={page.optionalImages} points={page.optionalPoints} />
     </>
   );
 }
@@ -444,14 +433,12 @@ function ArticlePage({ post, page }) {
       />
       <article className="page-body">
         <div className="site-wrap article-shell">
-          {safeImageSrc(post.image) ? (
-            <img
-              src={safeImageSrc(post.image)}
-              alt={post.imageAlt}
-              className="article-cover"
-              width="1280"
-              height="720"
-              decoding="async"
+          {galleryFromImages(post.images, post.image, post.imageAlt).length ? (
+            <MediaGallery
+              items={galleryFromImages(post.images, post.image, post.imageAlt)}
+              variant="article"
+              lazy={false}
+              label={post.title}
             />
           ) : null}
           <p className="text-sm text-[#64748B] mt-6">
@@ -490,7 +477,7 @@ function FaqPage() {
           ))}
         </div>
       </section>
-      <OptionalExtras image={page.optionalImage} points={page.optionalPoints} />
+      <OptionalExtras image={page.optionalImage} images={page.optionalImages} points={page.optionalPoints} />
     </>
   );
 }
@@ -532,7 +519,7 @@ function ContactPage() {
           })}
         </div>
       </section>
-      <OptionalExtras image={page.optionalImage} points={page.optionalPoints} />
+      <OptionalExtras image={page.optionalImage} images={page.optionalImages} points={page.optionalPoints} />
     </>
   );
 }
@@ -709,7 +696,7 @@ function PlansPage() {
           <PageClose title={page.closeTitle} text={page.closeText} />
         </div>
       </section>
-      <OptionalExtras image={page.optionalImage} points={page.optionalPoints} />
+      <OptionalExtras image={page.optionalImage} images={page.optionalImages} points={page.optionalPoints} />
     </>
   );
 }
@@ -721,7 +708,7 @@ function NotFound() {
     <>
       <PageHero {...pageHeroProps(page)} />
       <ExploreStrip />
-      <OptionalExtras image={page.optionalImage} points={page.optionalPoints} />
+      <OptionalExtras image={page.optionalImage} images={page.optionalImages} points={page.optionalPoints} />
     </>
   );
 }

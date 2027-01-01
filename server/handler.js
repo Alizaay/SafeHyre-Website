@@ -14,15 +14,18 @@ import {
 } from "./rateLimit.js";
 import { detectImageType, sanitizeContent } from "./sanitize.js";
 import {
+  nodeStream,
+  openUpload,
   readSavedContent,
-  readUpload,
   saveUpload,
   storageMode,
   writeSavedContent,
 } from "./storage.js";
+import { detectVideoType, isAllowedVideoPath, MAX_VIDEO_BYTES, mediaIdFromBlobPath } from "./video.js";
 
 const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 const MAX_JSON_BYTES = 1_500_000;
+const MAX_BLOB_TOKEN_BYTES = 40_000;
 
 function send(res, status, body, headers = {}) {
   const payload = typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body);
@@ -241,19 +244,121 @@ export async function handleApi(req, res) {
       return;
     }
 
-    if ((pathname === "/api/media" || pathname.startsWith("/api/media/")) && method === "GET") {
-      const { mediaIdFromRequest } = await import("./media-id.js");
-      const id = mediaIdFromRequest(req.url || pathname);
-      const file = await readUpload(id);
-      if (!file) {
-        json(res, 404, { error: "Image not found." });
+    if (pathname === "/api/upload-video" && method === "POST") {
+      if (!sameOrigin(req)) {
+        json(res, 403, { error: "Uploads must come from this website." });
         return;
       }
+      if (!requireAuth(req, res)) return;
+      if (storageMode() === "unconfigured") {
+        json(res, 503, { error: "Video storage is not configured on this deployment." });
+        return;
+      }
+      if (storageMode() === "blob") {
+        json(res, 400, { error: "Upload this video directly to storage from the browser." });
+        return;
+      }
+      const raw = await readRaw(req, MAX_VIDEO_BYTES + 200_000);
+      const file = parseMultipart(raw, req.headers["content-type"]);
+      if (!file || !file.length) {
+        json(res, 400, { error: "Choose an MP4, WebM, or MOV video to upload." });
+        return;
+      }
+      if (file.length > MAX_VIDEO_BYTES) {
+        json(res, 413, { error: "Videos must be 100 MB or smaller." });
+        return;
+      }
+      const kind = detectVideoType(file, "", req.headers["x-file-type"] || "");
+      if (!kind) {
+        json(res, 400, { error: "Use an MP4, WebM, or MOV video." });
+        return;
+      }
+      const id = `${crypto.randomUUID()}.${kind.ext}`;
+      const src = await saveUpload(id, file, kind.mime);
+      json(res, 200, { src });
+      return;
+    }
+
+    if ((pathname === "/api/blob/upload" || pathname === "/api/blob-upload") && method === "POST") {
+      if (storageMode() !== "blob") {
+        json(res, 400, { error: "Direct video upload is only used when Blob storage is configured." });
+        return;
+      }
+      const raw = await readRaw(req, MAX_BLOB_TOKEN_BYTES);
+      let body = {};
+      try {
+        body = JSON.parse(raw.toString("utf8") || "{}");
+      } catch {
+        json(res, 400, { error: "The upload request could not be read." });
+        return;
+      }
+      if (body?.type === "blob.generate-client-token") {
+        if (!sameOrigin(req)) {
+          json(res, 403, { error: "Uploads must come from this website." });
+          return;
+        }
+        if (!requireAuth(req, res)) return;
+      }
+      try {
+        const { handleUpload } = await import("@vercel/blob/client");
+        const result = await handleUpload({
+          body,
+          request: req,
+          onBeforeGenerateToken: async (blobPathname) => {
+            if (!isAllowedVideoPath(blobPathname)) {
+              throw new Error("That video path is not allowed.");
+            }
+            return {
+              allowedContentTypes: ["video/mp4", "video/webm", "video/quicktime", "video/x-quicktime"],
+              maximumSizeInBytes: MAX_VIDEO_BYTES,
+              addRandomSuffix: false,
+              allowOverwrite: false,
+              tokenPayload: JSON.stringify({ id: mediaIdFromBlobPath(blobPathname) }),
+            };
+          },
+          onUploadCompleted: async () => {},
+        });
+        json(res, 200, result);
+      } catch (error) {
+        json(res, 400, { error: error?.message || "The video could not be uploaded." });
+      }
+      return;
+    }
+
+    if ((pathname === "/api/media" || pathname.startsWith("/api/media/")) && (method === "GET" || method === "HEAD")) {
+      const { mediaIdFromRequest } = await import("./media-id.js");
+      const id = mediaIdFromRequest(req.url || pathname);
+      const file = await openUpload(id, req.headers.range || req.headers.Range || "");
+      if (!file) {
+        json(res, 404, { error: "File not found." });
+        return;
+      }
+      if (file.unsatisfiable) {
+        res.statusCode = 416;
+        res.setHeader("Content-Range", `bytes */${file.size || 0}`);
+        res.setHeader("Accept-Ranges", "bytes");
+        res.setHeader("Cache-Control", "no-store");
+        res.end();
+        return;
+      }
+      const length = file.partial ? file.end - file.start + 1 : file.size;
+      res.statusCode = file.partial ? 206 : 200;
       res.setHeader("Content-Type", file.contentType || "application/octet-stream");
       res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
       res.setHeader("X-Content-Type-Options", "nosniff");
-      res.statusCode = 200;
-      res.end(file.buffer);
+      res.setHeader("Accept-Ranges", "bytes");
+      if (Number.isFinite(length) && length >= 0) res.setHeader("Content-Length", String(length));
+      if (file.partial && file.contentRange) res.setHeader("Content-Range", file.contentRange);
+      if (method === "HEAD") {
+        res.end();
+        return;
+      }
+      const stream = nodeStream(file.stream);
+      stream.on("error", () => {
+        if (!res.headersSent) json(res, 500, { error: "The file could not be read." });
+        else res.end();
+      });
+      stream.pipe(res);
       return;
     }
 

@@ -16,13 +16,13 @@ export const ADMIN_PAGES = [
     id: "home",
     label: "Home",
     path: "/",
-    description: "Hero portrait, overview card, headline, intro, and optional extras.",
+    description: "Hero portraits, overview card, headline, intro, and optional extras.",
     sections: [
       {
-        title: "Hero portrait and overview card",
-        note: "The hero stays a portrait and the recruitment overview card.",
+        title: "Hero portraits and overview card",
+        note: "The first portrait stays on the homepage hero. Extra portraits appear in the same gallery.",
         fields: [
-          { type: "image", label: "Portrait", src: "hero.portraitSrc", alt: "hero.portraitAlt" },
+          { type: "images", label: "Portraits", path: "hero.portraits", src: "hero.portraitSrc", alt: "hero.portraitAlt" },
           { type: "text", label: "Card title", path: "hero.cardTitle" },
           { type: "text", label: "Card introduction", path: "hero.cardLede" },
           {
@@ -62,7 +62,14 @@ export const ADMIN_PAGES = [
       {
         title: "Optional extras",
         fields: [
-          { type: "image", label: "Optional picture", src: "optionalImage.src", alt: "optionalImage.alt" },
+          {
+            type: "images",
+            label: "Optional pictures",
+            path: "optionalImages",
+            objectPath: "optionalImage",
+            src: "optionalImage.src",
+            alt: "optionalImage.alt",
+          },
           optionalPoints,
         ],
       },
@@ -88,7 +95,7 @@ export const ADMIN_PAGES = [
     id: "software",
     label: "Software",
     path: "/software",
-    description: "Page heading, preview screenshots, and key highlights.",
+    description: "Page heading, screenshots, demo videos, and key highlights.",
     sections: [
       {
         title: "Page introduction",
@@ -98,17 +105,18 @@ export const ADMIN_PAGES = [
         ],
       },
       {
-        title: "Software preview screenshots",
+        title: "Software screenshots and demo videos",
         fields: [
           {
             type: "list",
             label: "Screenshots",
             path: "shots",
             addLabel: "Add a screenshot",
-            blank: { src: "", alt: "", title: "", caption: "" },
+            blank: { src: "", alt: "", title: "", caption: "", images: [], videos: [] },
             itemLabel: (item) => item.title,
             fields: [
-              { type: "image", label: "Picture", src: "src", alt: "alt" },
+              { type: "images", label: "Screenshots", path: "images", src: "src", alt: "alt" },
+              { type: "videos", label: "Demo videos", path: "videos" },
               { type: "text", label: "Title", path: "title" },
               { type: "textarea", label: "Caption", path: "caption" },
             ],
@@ -156,11 +164,11 @@ export const ADMIN_PAGES = [
             label: "Team cards",
             path: "members",
             addLabel: "Add a team card",
-            blank: { icon: "Users", name: "", image: "", imageAlt: "", definition: "", does: "" },
+            blank: { icon: "Users", name: "", image: "", imageAlt: "", images: [], definition: "", does: "" },
             itemLabel: (item) => item.name,
             fields: [
               { type: "text", label: "Role or title", path: "name" },
-              { type: "image", label: "Picture", src: "image", alt: "imageAlt" },
+              { type: "images", label: "Pictures", path: "images", src: "image", alt: "imageAlt" },
               { type: "textarea", label: "Description", path: "definition" },
               { type: "textarea", label: "What they do", path: "does" },
             ],
@@ -195,6 +203,7 @@ export const ADMIN_PAGES = [
               slug: "",
               image: "",
               imageAlt: "",
+              images: [],
               title: "New article",
               date: "",
               read: "4 min read",
@@ -205,7 +214,7 @@ export const ADMIN_PAGES = [
             fields: [
               { type: "text", label: "Title", path: "title" },
               { type: "textarea", label: "Summary", path: "summary" },
-              { type: "image", label: "Cover picture", src: "image", alt: "imageAlt" },
+              { type: "images", label: "Cover pictures", path: "images", src: "image", alt: "imageAlt" },
               {
                 type: "list",
                 label: "Body",
@@ -246,11 +255,11 @@ export const ADMIN_PAGES = [
             label: "Examples",
             path: "items",
             addLabel: "Add an example",
-            blank: { role: "", image: "", imageAlt: "", situation: "", outcome: "" },
+            blank: { role: "", image: "", imageAlt: "", images: [], situation: "", outcome: "" },
             itemLabel: (item) => item.role,
             fields: [
               { type: "text", label: "Role or title", path: "role" },
-              { type: "image", label: "Picture", src: "image", alt: "imageAlt" },
+              { type: "images", label: "Pictures", path: "images", src: "image", alt: "imageAlt" },
               { type: "textarea", label: "Situation", path: "situation" },
               { type: "textarea", label: "Story", path: "outcome" },
             ],
@@ -333,7 +342,7 @@ export const ADMIN_PAGES = [
 export const PLAN_CATALOGUE_SECTIONS = [
   {
     title: "Shared organisation plans",
-    note: "These plans appear on the homepage and the Plans page. Editing them changes only what this marketing website displays. It does not change billing, subscriptions, or plans in the SafeHyre software.",
+        note: "These plans appear on the homepage and the Plans page. Editing them changes only what this marketing website displays. It does not change billing, subscriptions, or plans in the SafeHyre software.",
     fields: [
       { type: "text", label: "Popular badge", path: "popularLabel" },
       {
