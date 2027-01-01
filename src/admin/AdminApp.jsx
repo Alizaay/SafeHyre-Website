@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
   CircleHelp,
@@ -56,6 +56,7 @@ export default function AdminApp() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const pageId = path === "/admin" ? "" : path.replace("/admin/", "");
   const page = ADMIN_PAGES.find((item) => item.id === pageId);
@@ -213,7 +214,7 @@ export default function AdminApp() {
                   className="admin-btn"
                   disabled={saving}
                   onClick={async () => {
-                    if (saving) return;
+                    if (savingRef.current) return;
                     setError("");
                     setNotice("");
                     const next = prepareContent(normalizeContent(content));
@@ -222,6 +223,7 @@ export default function AdminApp() {
                       setError(blank);
                       return;
                     }
+                    savingRef.current = true;
                     setSaving(true);
                     try {
                       const response = await fetch("/api/content", {
@@ -241,6 +243,7 @@ export default function AdminApp() {
                     } catch {
                       setError("The changes could not be saved.");
                     } finally {
+                      savingRef.current = false;
                       setSaving(false);
                     }
                   }}
