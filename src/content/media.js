@@ -74,12 +74,41 @@ function syncLegacy(target, images, srcKey, altKey) {
   target[altKey] = first.alt;
 }
 
+const FILE_TONES = new Set(["good", "attention", "info"]);
+
+export function migrateHeroCard(hero, fallback) {
+  if (!hero) return hero;
+  if (!hero.cardHeaderLabel) hero.cardHeaderLabel = fallback?.cardHeaderLabel || "Staff file";
+  if (!hero.cardFileTitle) hero.cardFileTitle = fallback?.cardFileTitle || "Jordan P. · Residential support worker";
+  if (!Array.isArray(hero.fileRows)) {
+    hero.fileRows = cloneRows(fallback?.fileRows);
+  } else {
+    hero.fileRows = hero.fileRows.map((row) => ({
+      label: String(row?.label || ""),
+      note: String(row?.note || ""),
+      status: String(row?.status || ""),
+      tone: FILE_TONES.has(row?.tone) ? row.tone : "good",
+    }));
+  }
+  return hero;
+}
+
+function cloneRows(rows) {
+  return (rows || []).map((row) => ({
+    label: String(row?.label || ""),
+    note: String(row?.note || ""),
+    status: String(row?.status || ""),
+    tone: FILE_TONES.has(row?.tone) ? row.tone : "good",
+  }));
+}
+
 export function migrateHero(hero, fallback) {
   if (!hero) return hero;
   const portraits = imageList(hero.portraits, hero.portraitSrc, hero.portraitAlt);
   const hasSaved = Array.isArray(hero.portraits) || Boolean(hero.portraitSrc);
   hero.portraits = portraits.length || hasSaved ? portraits : imageList(fallback?.portraits, fallback?.portraitSrc, fallback?.portraitAlt);
   syncLegacy(hero, hero.portraits, "portraitSrc", "portraitAlt");
+  migrateHeroCard(hero, fallback);
   return hero;
 }
 

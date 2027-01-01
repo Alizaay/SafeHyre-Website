@@ -45,7 +45,19 @@ function Field({ data, field, onChange }) {
   return (
     <label className="admin-field">
       <span>{field.label}</span>
-      {field.type === "textarea" ? <textarea rows={4} {...common} /> : <input type={field.type === "number" ? "number" : "text"} {...common} />}
+      {field.type === "textarea" ? (
+        <textarea rows={4} {...common} />
+      ) : field.type === "select" ? (
+        <select {...common}>
+          {(field.options || []).map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input type={field.type === "number" ? "number" : "text"} {...common} />
+      )}
     </label>
   );
 }

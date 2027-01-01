@@ -1852,6 +1852,149 @@ h4,
   }
 }
 
+.preview-card--file {
+  padding: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid rgba(221, 228, 232, 0.95);
+  box-shadow: 0 16px 36px rgba(11, 31, 53, 0.14);
+}
+
+.preview-card__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  background: #0b1f35;
+}
+
+.preview-card--file .preview-card__brand {
+  color: #fff;
+  font-size: 0.98rem;
+}
+
+.preview-card--file .preview-card__brand span {
+  color: #0aa5a0;
+}
+
+.preview-card__file-label {
+  margin: 0;
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.preview-card__body {
+  padding: 0.95rem 1rem 0.85rem;
+}
+
+.preview-card--file .preview-card__title {
+  margin: 0 0 0.7rem;
+  font-family: Outfit, Manrope, sans-serif;
+  font-size: 1.02rem;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #0b1f35;
+  white-space: normal;
+}
+
+.preview-card__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.preview-card__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.62rem 0.15rem;
+  border-top: 1px solid #e8eef1;
+}
+
+.preview-card__row--attention {
+  margin: 0.2rem 0;
+  padding: 0.62rem 0.55rem;
+  border-top-color: transparent;
+  border-radius: 0.7rem;
+  background: #fdecee;
+}
+
+.preview-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.preview-card__row--good .preview-card__icon {
+  background: #e7f7f6;
+  color: #088f8b;
+}
+
+.preview-card__row--attention .preview-card__icon {
+  background: #f8d0d4;
+  color: #b42318;
+}
+
+.preview-card__row--info .preview-card__icon {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.preview-card__copy {
+  min-width: 0;
+}
+
+.preview-card__copy strong {
+  display: block;
+  color: #0b1f35;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.preview-card__copy small {
+  display: block;
+  margin-top: 0.12rem;
+  color: #b42318;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.preview-card__row em {
+  font-style: normal;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.preview-card__row--good em {
+  color: #088f8b;
+}
+
+.preview-card__row--attention em {
+  color: #b42318;
+}
+
+.preview-card__row--info em {
+  color: #b45309;
+}
+
+@media (max-width: 420px) {
+  .preview-card--file .preview-card__title {
+    font-size: 0.98rem;
+    white-space: normal;
+  }
+}
+
 .website-admin-login {
   display: inline-flex;
   align-items: center;

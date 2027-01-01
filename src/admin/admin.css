@@ -339,8 +339,10 @@
 
 .admin-field input,
 .admin-field textarea,
+.admin-field select,
 .admin-list input,
 .admin-list textarea,
+.admin-list select,
 .admin-file input,
 .admin-password input {
   width: 100%;
@@ -357,8 +359,10 @@
 
 .admin-field input:focus,
 .admin-field textarea:focus,
+.admin-field select:focus,
 .admin-list input:focus,
 .admin-list textarea:focus,
+.admin-list select:focus,
 .admin-password input:focus {
   outline: none;
   border-color: #0aa5a0;

@@ -86,6 +86,20 @@ export const DEFAULT_CONTENT = {
       cardKicker: "Recruitment workspace",
       cardTitle: "Recruitment overview",
       cardLede: "A clearer view of your recruitment checks.",
+      cardHeaderLabel: "Staff file",
+      cardFileTitle: "Jordan P. · Residential support worker",
+      fileRows: [
+        { label: "Enhanced DBS", note: "", status: "Verified", tone: "good" },
+        {
+          label: "References (2 of 2)",
+          note: "Doesn't match employment history",
+          status: "Received",
+          tone: "attention",
+        },
+        { label: "Right to work", note: "", status: "Checked", tone: "good" },
+        { label: "Employment history gap", note: "", status: "Explain", tone: "info" },
+        { label: "Interview record", note: "", status: "Signed off", tone: "good" },
+      ],
       stats: [
         { label: "Checks completed", value: "12 of 12" },
         { label: "Outstanding tasks", value: "0" },

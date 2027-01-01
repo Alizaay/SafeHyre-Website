@@ -23,30 +23,34 @@ export const ADMIN_PAGES = [
         note: "Add more than one picture to show them as a slideshow.",
         fields: [
           { type: "images", label: "Portraits", path: "hero.portraits", src: "hero.portraitSrc", alt: "hero.portraitAlt" },
-          { type: "text", label: "Card title", path: "hero.cardTitle" },
-          { type: "text", label: "Card introduction", path: "hero.cardLede" },
+        ],
+      },
+      {
+        title: "Hero card",
+        fields: [
+          { type: "text", label: "Header label", path: "hero.cardHeaderLabel" },
+          { type: "text", label: "Title", path: "hero.cardFileTitle" },
           {
             type: "list",
-            label: "Card figures",
-            path: "hero.stats",
-            addLabel: "Add a figure",
-            blank: { label: "", value: "" },
+            label: "Rows",
+            path: "hero.fileRows",
+            addLabel: "Add a row",
+            blank: { label: "", note: "", status: "", tone: "good" },
             itemLabel: (item) => item.label,
             fields: [
               { type: "text", label: "Label", path: "label" },
-              { type: "text", label: "Value", path: "value" },
-            ],
-          },
-          {
-            type: "list",
-            label: "Card checks",
-            path: "hero.checks",
-            addLabel: "Add a check",
-            blank: { label: "", status: "" },
-            itemLabel: (item) => item.label,
-            fields: [
-              { type: "text", label: "Check", path: "label" },
-              { type: "text", label: "Status", path: "status" },
+              { type: "text", label: "Note", path: "note" },
+              { type: "text", label: "Status text", path: "status" },
+              {
+                type: "select",
+                label: "Status type",
+                path: "tone",
+                options: [
+                  { value: "good", label: "Good (green check)" },
+                  { value: "attention", label: "Attention (red !)" },
+                  { value: "info", label: "Info (amber i)" },
+                ],
+              },
             ],
           },
         ],

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { galleryFromShot, imageList, migrateContentMedia, migrateShot } from "./media.js";
+import { galleryFromShot, imageList, migrateContentMedia, migrateHeroCard, migrateShot } from "./media.js";
 
 test("keeps a single saved picture as the first gallery item", () => {
   assert.deepEqual(imageList(undefined, "/hero/hero-portrait.webp", "Portrait"), [
@@ -60,6 +60,20 @@ test("migrates software shots without dropping titles", () => {
   assert.equal(shot.images[0].src, "/a.webp");
   assert.deepEqual(shot.videos, []);
   assert.equal(shot.title, "File");
+});
+
+test("seeds the staff file card when older homepage content has no rows", () => {
+  const hero = migrateHeroCard(
+    { cardTitle: "Recruitment overview", checks: [{ label: "DBS check", status: "Complete" }] },
+    {
+      cardHeaderLabel: "Staff file",
+      cardFileTitle: "Jordan P. · Residential support worker",
+      fileRows: [{ label: "Enhanced DBS", note: "", status: "Verified", tone: "good" }],
+    },
+  );
+  assert.equal(hero.cardHeaderLabel, "Staff file");
+  assert.equal(hero.fileRows[0].label, "Enhanced DBS");
+  assert.equal(hero.cardTitle, "Recruitment overview");
 });
 
 test("migrates old content documents in place", () => {
