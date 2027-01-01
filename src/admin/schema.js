@@ -20,7 +20,7 @@ export const ADMIN_PAGES = [
     sections: [
       {
         title: "Hero portraits and overview card",
-        note: "The first portrait stays on the homepage hero. Extra portraits appear in the same gallery.",
+        note: "Add more than one picture to show them as a slideshow.",
         fields: [
           { type: "images", label: "Portraits", path: "hero.portraits", src: "hero.portraitSrc", alt: "hero.portraitAlt" },
           { type: "text", label: "Card title", path: "hero.cardTitle" },

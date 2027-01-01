@@ -1,8 +1,23 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useContent } from "../content/ContentContext.jsx";
 import { galleryFromImages } from "../content/media.js";
 import { safeImageSrc } from "../content/safe.js";
+
+const SLIDE_MS = 4500;
+
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  return reduced;
+}
 
 export default function HeroPreview() {
   const { content } = useContent();
@@ -12,15 +27,46 @@ export default function HeroPreview() {
     hero.portraitSrc || "/hero/hero-portrait.webp",
     hero.portraitAlt,
   );
+  const many = portraits.length > 1;
+  const reducedMotion = usePrefersReducedMotion();
   const [index, setIndex] = useState(0);
   const [lockedHeight, setLockedHeight] = useState(0);
+  const [tabHidden, setTabHidden] = useState(false);
   const mediaRef = useRef(null);
-  const many = portraits.length > 1;
+  const first = portraits[0] || {
+    src: safeImageSrc(hero.portraitSrc, "/hero/hero-portrait.webp"),
+    alt: hero.portraitAlt || "",
+  };
+  const activeIndex = reducedMotion ? 0 : Math.min(index, Math.max(portraits.length - 1, 0));
 
   useEffect(() => {
     setIndex(0);
     setLockedHeight(0);
   }, [portraits.map((item) => item.src).join("|")]);
+
+  useEffect(() => {
+    const onVisibility = () => setTabHidden(document.hidden);
+    onVisibility();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  useEffect(() => {
+    if (!many || reducedMotion || tabHidden) return undefined;
+    const timer = window.setInterval(() => {
+      setIndex((value) => (value + 1) % portraits.length);
+    }, SLIDE_MS);
+    return () => window.clearInterval(timer);
+  }, [many, reducedMotion, tabHidden, portraits.length]);
+
+  useEffect(() => {
+    if (!many || reducedMotion) return undefined;
+    const next = portraits[(activeIndex + 1) % portraits.length];
+    if (!next?.src) return undefined;
+    const image = new Image();
+    image.src = next.src;
+    return undefined;
+  }, [many, reducedMotion, activeIndex, portraits]);
 
   useEffect(() => {
     if (!many || !mediaRef.current) return undefined;
@@ -38,27 +84,16 @@ export default function HeroPreview() {
     window.addEventListener("resize", lock);
     return () => window.removeEventListener("resize", lock);
   }, [many, portraits.length]);
-  const current = portraits[Math.min(index, Math.max(portraits.length - 1, 0))] || {
-    src: safeImageSrc(hero.portraitSrc, "/hero/hero-portrait.webp"),
-    alt: hero.portraitAlt || "",
-  };
-  const go = (dir) => setIndex((value) => (value + dir + portraits.length) % portraits.length);
 
-  const photo = (
+  const singlePhoto = (
     <img
-      src={current.src}
-      alt={current.alt || hero.portraitAlt || ""}
+      src={first.src}
+      alt={first.alt || hero.portraitAlt || ""}
       className="preview-hero__photo"
       width="864"
       height="1152"
       decoding="async"
       fetchPriority="high"
-      onLoad={() => {
-        if (!many || window.innerWidth > 1023 || !mediaRef.current) return;
-        const photo = mediaRef.current.querySelector(".preview-hero__photo");
-        const height = Math.round(photo?.getBoundingClientRect().height || 0);
-        if (height > 0) setLockedHeight((current) => current || height);
-      }}
     />
   );
 
@@ -72,26 +107,28 @@ export default function HeroPreview() {
               ref={mediaRef}
               style={lockedHeight ? { height: `${lockedHeight}px` } : undefined}
             >
-              {photo}
-              <button
-                type="button"
-                className="preview-hero__arrow preview-hero__arrow--prev"
-                onClick={() => go(-1)}
-                aria-label="Back"
-              >
-                <ChevronLeft size={16} />
-              </button>
-              <button
-                type="button"
-                className="preview-hero__arrow preview-hero__arrow--next"
-                onClick={() => go(1)}
-                aria-label="Forward"
-              >
-                <ChevronRight size={16} />
-              </button>
+              {portraits.map((item, itemIndex) => (
+                <img
+                  key={`${item.src}-${itemIndex}`}
+                  src={item.src}
+                  alt={itemIndex === activeIndex ? item.alt || hero.portraitAlt || "" : ""}
+                  className={`preview-hero__photo${itemIndex === activeIndex ? " is-active" : ""}`}
+                  width="864"
+                  height="1152"
+                  decoding="async"
+                  fetchPriority={itemIndex === 0 ? "high" : "low"}
+                  aria-hidden={itemIndex === activeIndex ? undefined : true}
+                  onLoad={() => {
+                    if (itemIndex !== 0 || window.innerWidth > 1023 || !mediaRef.current) return;
+                    const photo = mediaRef.current.querySelector(".preview-hero__photo");
+                    const height = Math.round(photo?.getBoundingClientRect().height || 0);
+                    if (height > 0) setLockedHeight((current) => current || height);
+                  }}
+                />
+              ))}
             </div>
           ) : (
-            photo
+            singlePhoto
           )}
           <div className="preview-hero__wash" aria-hidden="true" />
 
