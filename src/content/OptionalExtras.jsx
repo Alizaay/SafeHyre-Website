@@ -10,7 +10,16 @@ export default function OptionalExtras({ image, images, points }) {
   return (
     <section className="site-section optional-extras">
       <div className="site-wrap">
-        {gallery.length ? <MediaGallery items={gallery} variant="article" label="Optional pictures" /> : null}
+        {gallery.length === 1 ? (
+          <img
+            src={gallery[0].src}
+            alt={gallery[0].alt || ""}
+            className="optional-extras__image"
+            loading="lazy"
+            decoding="async"
+          />
+        ) : null}
+        {gallery.length > 1 ? <MediaGallery items={gallery} variant="article" label="Optional pictures" /> : null}
         {items.length ? (
           <ul className="optional-extras__points">
             {items.map((item, index) => (
