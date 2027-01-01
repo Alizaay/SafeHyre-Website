@@ -69,24 +69,46 @@ async function blobPut(pathname, body, contentType) {
   }
 }
 
+async function streamToBuffer(stream) {
+  const chunks = [];
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+  return Buffer.concat(chunks);
+}
+
 async function blobRead(pathname) {
-  const { get } = await blobSdk();
+  const { get, head } = await blobSdk();
   const access = blobAccess || "private";
   const order = access === "public" ? ["public", "private"] : ["private", "public"];
   for (const mode of order) {
     try {
-      const result = await get(pathname, { access: mode });
-      if (result?.stream) {
+      const result = await get(pathname, { access: mode, useCache: false });
+      if (result?.statusCode === 200 && result.stream) {
         blobAccess = mode;
-        const chunks = [];
-        for await (const chunk of result.stream) chunks.push(Buffer.from(chunk));
         return {
-          buffer: Buffer.concat(chunks),
-          contentType: result.blob?.contentType || result.contentType || "application/octet-stream",
+          buffer: await streamToBuffer(result.stream),
+          contentType: result.blob?.contentType || "application/octet-stream",
         };
       }
     } catch {
       // Try the other access mode, then fall through.
+    }
+  }
+
+  // Some private-store reads succeed by URL after a head lookup.
+  for (const mode of order) {
+    try {
+      const meta = await head(pathname, { access: mode });
+      if (!meta?.url) continue;
+      const result = await get(meta.url, { access: mode, useCache: false });
+      if (result?.statusCode === 200 && result.stream) {
+        blobAccess = mode;
+        return {
+          buffer: await streamToBuffer(result.stream),
+          contentType: result.blob?.contentType || meta.contentType || "application/octet-stream",
+        };
+      }
+    } catch {
+      // Keep looking.
     }
   }
   return null;
