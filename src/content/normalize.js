@@ -48,10 +48,9 @@ export function normalizeContent(saved) {
 
   merged.home.title = DEFAULT_CONTENT.home.title;
   merged.home.intro = {
+    ...clone(DEFAULT_CONTENT.home.intro),
     ...merged.home.intro,
-    kicker: DEFAULT_CONTENT.home.intro.kicker,
-    secondaryCta: DEFAULT_CONTENT.home.intro.secondaryCta,
-    secondaryHref: DEFAULT_CONTENT.home.intro.secondaryHref,
+    secondaryHref: merged.home.intro?.secondaryHref || DEFAULT_CONTENT.home.intro.secondaryHref,
   };
 
   for (const key of ["software", "plansPage", "team", "blog", "testimonials", "faq", "contact"]) {

@@ -5,6 +5,19 @@ import { safeImageSrc } from "../content/safe.js";
 
 const SLIDE_MS = 4500;
 
+function BrandText({ value }) {
+  const text = String(value || "SafeHyre");
+  if (text.endsWith("Hyre") && text.length > 4) {
+    return (
+      <>
+        {text.slice(0, -4)}
+        <span>Hyre</span>
+      </>
+    );
+  }
+  return text;
+}
+
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(false);
 
@@ -135,7 +148,7 @@ export default function HeroPreview() {
           <article className="preview-card preview-card--file">
             <div className="preview-card__bar">
               <p className="preview-card__brand">
-                Safe<span>Hyre</span>
+                <BrandText value={hero.cardBrand || "SafeHyre"} />
               </p>
               <p className="preview-card__file-label">{hero.cardHeaderLabel || "Staff file"}</p>
             </div>
@@ -161,7 +174,7 @@ export default function HeroPreview() {
             </div>
           </article>
 
-          <p className="preview-hero__badge">{hero.badge}</p>
+          {hero.badge ? <p className="preview-hero__badge">{hero.badge}</p> : null}
         </div>
       </div>
     </section>

@@ -78,6 +78,12 @@ const FILE_TONES = new Set(["good", "attention", "info"]);
 
 export function migrateHeroCard(hero, fallback) {
   if (!hero) return hero;
+  if (!hero.cardBrand) {
+    const safe = hero.cardBrandSafe || fallback?.cardBrandSafe || "Safe";
+    const hyre = hero.cardBrandHyre || fallback?.cardBrandHyre || "Hyre";
+    hero.cardBrand = `${safe}${hyre}` || fallback?.cardBrand || "SafeHyre";
+  }
+  if (hero.badge == null) hero.badge = fallback?.badge || "";
   if (!hero.cardHeaderLabel) hero.cardHeaderLabel = fallback?.cardHeaderLabel || "Staff file";
   if (!hero.cardFileTitle) hero.cardFileTitle = fallback?.cardFileTitle || "Jordan P. · Residential support worker";
   if (!Array.isArray(hero.fileRows)) {

@@ -16,7 +16,7 @@ export const ADMIN_PAGES = [
     id: "home",
     label: "Home",
     path: "/",
-    description: "Hero portraits, overview card, headline, intro, and optional extras.",
+    description: "Hero pictures, staff file card, headline, points, and optional extras.",
     sections: [
       {
         title: "Hero portraits and overview card",
@@ -28,8 +28,10 @@ export const ADMIN_PAGES = [
       {
         title: "Hero card",
         fields: [
+          { type: "text", label: "Brand text", path: "hero.cardBrand" },
           { type: "text", label: "Header label", path: "hero.cardHeaderLabel" },
           { type: "text", label: "Title", path: "hero.cardFileTitle" },
+          { type: "text", label: "Badge text", path: "hero.badge" },
           {
             type: "list",
             label: "Rows",
@@ -56,11 +58,18 @@ export const ADMIN_PAGES = [
         ],
       },
       {
-        title: "Main introduction",
+        title: "Hero text and points",
         fields: [
+          { type: "text", label: "Small heading", path: "intro.kicker" },
           { type: "text", label: "Headline", path: "intro.heading" },
           { type: "textarea", label: "Intro text", path: "intro.body" },
           { type: "text", label: "Book a Demo button label", path: "intro.primaryCta" },
+          { type: "text", label: "Second button label", path: "intro.secondaryCta" },
+          { type: "strings", label: "Trust points", path: "intro.badges", addLabel: "Add a trust point" },
+          { type: "text", label: "Side panel small heading", path: "intro.panelKicker" },
+          { type: "text", label: "Side panel heading", path: "intro.panelHeading" },
+          { type: "strings", label: "Side panel points", path: "intro.panelPoints", addLabel: "Add a point" },
+          { type: "textarea", label: "Side panel note", path: "intro.panelNote" },
         ],
       },
       {

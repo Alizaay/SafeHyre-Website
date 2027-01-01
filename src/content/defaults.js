@@ -81,6 +81,7 @@ export const DEFAULT_CONTENT = {
     hero: {
       portraitSrc: "/hero/hero-portrait.webp",
       portraitAlt: "A hiring manager smiling, relaxed after recruitment checks are complete",
+      cardBrand: "SafeHyre",
       cardBrandSafe: "Safe",
       cardBrandHyre: "Hyre",
       cardKicker: "Recruitment workspace",
