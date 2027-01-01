@@ -16,53 +16,93 @@ export const ADMIN_PAGES = [
     id: "home",
     label: "Home",
     path: "/",
-    description: "Hero portrait, overview card, headline, intro, and optional extras.",
+    description: "Hero pictures, staff file card, headline, points, and optional extras.",
     sections: [
       {
-        title: "Hero portrait and overview card",
-        note: "The hero stays a portrait and the recruitment overview card.",
+        title: "Hero portraits and overview card",
+        note: "Add more than one picture to show them as a slideshow.",
         fields: [
-          { type: "image", label: "Portrait", src: "hero.portraitSrc", alt: "hero.portraitAlt" },
-          { type: "text", label: "Card title", path: "hero.cardTitle" },
-          { type: "text", label: "Card introduction", path: "hero.cardLede" },
+          { type: "images", label: "Portraits", path: "hero.portraits", src: "hero.portraitSrc", alt: "hero.portraitAlt" },
+        ],
+      },
+      {
+        title: "Hero card",
+        fields: [
+          { type: "text", label: "Brand text", path: "hero.cardBrand" },
+          { type: "text", label: "Header label", path: "hero.cardHeaderLabel" },
+          { type: "text", label: "Title", path: "hero.cardFileTitle" },
+          { type: "text", label: "Badge text", path: "hero.badge" },
           {
             type: "list",
-            label: "Card figures",
-            path: "hero.stats",
-            addLabel: "Add a figure",
-            blank: { label: "", value: "" },
-            itemLabel: (item) => item.label,
+            label: "Floating chips",
+            path: "hero.cardChips",
+            addLabel: "Add a chip",
+            blank: { text: "", tone: "good" },
+            itemLabel: (item) => item.text,
             fields: [
-              { type: "text", label: "Label", path: "label" },
-              { type: "text", label: "Value", path: "value" },
+              { type: "text", label: "Chip text", path: "text" },
+              {
+                type: "select",
+                label: "Chip style",
+                path: "tone",
+                options: [
+                  { value: "good", label: "Green" },
+                  { value: "plain", label: "Plain" },
+                ],
+              },
             ],
           },
           {
             type: "list",
-            label: "Card checks",
-            path: "hero.checks",
-            addLabel: "Add a check",
-            blank: { label: "", status: "" },
+            label: "Rows",
+            path: "hero.fileRows",
+            addLabel: "Add a row",
+            blank: { label: "", note: "", status: "", tone: "good" },
             itemLabel: (item) => item.label,
             fields: [
-              { type: "text", label: "Check", path: "label" },
-              { type: "text", label: "Status", path: "status" },
+              { type: "text", label: "Label", path: "label" },
+              { type: "text", label: "Note", path: "note" },
+              { type: "text", label: "Status text", path: "status" },
+              {
+                type: "select",
+                label: "Status type",
+                path: "tone",
+                options: [
+                  { value: "good", label: "Good (green check)" },
+                  { value: "attention", label: "Attention (red !)" },
+                  { value: "info", label: "Info (amber i)" },
+                ],
+              },
             ],
           },
         ],
       },
       {
-        title: "Main introduction",
+        title: "Hero text and points",
         fields: [
+          { type: "text", label: "Small heading", path: "intro.kicker" },
           { type: "text", label: "Headline", path: "intro.heading" },
           { type: "textarea", label: "Intro text", path: "intro.body" },
           { type: "text", label: "Book a Demo button label", path: "intro.primaryCta" },
+          { type: "text", label: "Second button label", path: "intro.secondaryCta" },
+          { type: "strings", label: "Trust points", path: "intro.badges", addLabel: "Add a trust point" },
+          { type: "text", label: "Side panel small heading", path: "intro.panelKicker" },
+          { type: "text", label: "Side panel heading", path: "intro.panelHeading" },
+          { type: "strings", label: "Side panel points", path: "intro.panelPoints", addLabel: "Add a point" },
+          { type: "textarea", label: "Side panel note", path: "intro.panelNote" },
         ],
       },
       {
         title: "Optional extras",
         fields: [
-          { type: "image", label: "Optional picture", src: "optionalImage.src", alt: "optionalImage.alt" },
+          {
+            type: "images",
+            label: "Optional pictures",
+            path: "optionalImages",
+            objectPath: "optionalImage",
+            src: "optionalImage.src",
+            alt: "optionalImage.alt",
+          },
           optionalPoints,
         ],
       },
@@ -88,7 +128,7 @@ export const ADMIN_PAGES = [
     id: "software",
     label: "Software",
     path: "/software",
-    description: "Page heading, preview screenshots, and key highlights.",
+    description: "Page heading, screenshots, demo videos, and key highlights.",
     sections: [
       {
         title: "Page introduction",
@@ -98,17 +138,18 @@ export const ADMIN_PAGES = [
         ],
       },
       {
-        title: "Software preview screenshots",
+        title: "Software screenshots and demo videos",
         fields: [
           {
             type: "list",
             label: "Screenshots",
             path: "shots",
             addLabel: "Add a screenshot",
-            blank: { src: "", alt: "", title: "", caption: "" },
+            blank: { src: "", alt: "", title: "", caption: "", images: [], videos: [] },
             itemLabel: (item) => item.title,
             fields: [
-              { type: "image", label: "Picture", src: "src", alt: "alt" },
+              { type: "images", label: "Screenshots", path: "images", src: "src", alt: "alt" },
+              { type: "videos", label: "Demo videos", path: "videos" },
               { type: "text", label: "Title", path: "title" },
               { type: "textarea", label: "Caption", path: "caption" },
             ],
@@ -156,11 +197,11 @@ export const ADMIN_PAGES = [
             label: "Team cards",
             path: "members",
             addLabel: "Add a team card",
-            blank: { icon: "Users", name: "", image: "", imageAlt: "", definition: "", does: "" },
+            blank: { icon: "Users", name: "", image: "", imageAlt: "", images: [], definition: "", does: "" },
             itemLabel: (item) => item.name,
             fields: [
               { type: "text", label: "Role or title", path: "name" },
-              { type: "image", label: "Picture", src: "image", alt: "imageAlt" },
+              { type: "images", label: "Pictures", path: "images", src: "image", alt: "imageAlt" },
               { type: "textarea", label: "Description", path: "definition" },
               { type: "textarea", label: "What they do", path: "does" },
             ],
@@ -195,6 +236,7 @@ export const ADMIN_PAGES = [
               slug: "",
               image: "",
               imageAlt: "",
+              images: [],
               title: "New article",
               date: "",
               read: "4 min read",
@@ -204,8 +246,10 @@ export const ADMIN_PAGES = [
             itemLabel: (item) => item.title,
             fields: [
               { type: "text", label: "Title", path: "title" },
+              { type: "text", label: "Date", path: "date" },
+              { type: "text", label: "Read time", path: "read" },
               { type: "textarea", label: "Summary", path: "summary" },
-              { type: "image", label: "Cover picture", src: "image", alt: "imageAlt" },
+              { type: "images", label: "Cover pictures", path: "images", src: "image", alt: "imageAlt" },
               {
                 type: "list",
                 label: "Body",
@@ -246,11 +290,11 @@ export const ADMIN_PAGES = [
             label: "Examples",
             path: "items",
             addLabel: "Add an example",
-            blank: { role: "", image: "", imageAlt: "", situation: "", outcome: "" },
+            blank: { role: "", image: "", imageAlt: "", images: [], situation: "", outcome: "" },
             itemLabel: (item) => item.role,
             fields: [
               { type: "text", label: "Role or title", path: "role" },
-              { type: "image", label: "Picture", src: "image", alt: "imageAlt" },
+              { type: "images", label: "Pictures", path: "images", src: "image", alt: "imageAlt" },
               { type: "textarea", label: "Situation", path: "situation" },
               { type: "textarea", label: "Story", path: "outcome" },
             ],
@@ -320,7 +364,16 @@ export const ADMIN_PAGES = [
             fields: [
               { type: "text", label: "Title", path: "title" },
               { type: "textarea", label: "Text", path: "text" },
-              { type: "text", label: "Card type: demo, sales, or support", path: "kind" },
+              {
+                type: "select",
+                label: "Card type",
+                path: "kind",
+                options: [
+                  { value: "demo", label: "Book a demo" },
+                  { value: "sales", label: "Sales email" },
+                  { value: "support", label: "Support email" },
+                ],
+              },
             ],
           },
           optionalPoints,
@@ -333,7 +386,7 @@ export const ADMIN_PAGES = [
 export const PLAN_CATALOGUE_SECTIONS = [
   {
     title: "Shared organisation plans",
-    note: "These plans appear on the homepage and the Plans page. Editing them changes only what this marketing website displays. It does not change billing, subscriptions, or plans in the SafeHyre software.",
+        note: "These plans appear on the homepage and the Plans page. Editing them changes only what this marketing website displays. It does not change billing, subscriptions, or plans in the SafeHyre software.",
     fields: [
       { type: "text", label: "Popular badge", path: "popularLabel" },
       {

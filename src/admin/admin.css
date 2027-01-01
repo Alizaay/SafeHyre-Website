@@ -339,8 +339,10 @@
 
 .admin-field input,
 .admin-field textarea,
+.admin-field select,
 .admin-list input,
 .admin-list textarea,
+.admin-list select,
 .admin-file input,
 .admin-password input {
   width: 100%;
@@ -357,8 +359,10 @@
 
 .admin-field input:focus,
 .admin-field textarea:focus,
+.admin-field select:focus,
 .admin-list input:focus,
 .admin-list textarea:focus,
+.admin-list select:focus,
 .admin-password input:focus {
   outline: none;
   border-color: #0aa5a0;
@@ -430,6 +434,88 @@
   object-fit: cover;
   border-radius: 8px;
   border: 1px solid var(--admin-border);
+}
+
+.admin-thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.admin-thumb {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.6rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.admin-thumb__preview {
+  display: block;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: #eaf8f7;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.admin-thumb__preview img,
+.admin-thumb__preview video {
+  display: block;
+  width: 100%;
+  height: 7.5rem;
+  max-height: 7.5rem;
+  object-fit: cover;
+}
+
+.admin-thumb .admin-field span {
+  font-size: 0.72rem;
+}
+
+.admin-thumb .admin-field input {
+  padding: 0.4rem 0.55rem;
+  font-size: 0.82rem;
+}
+
+.admin-thumb .admin-list__actions,
+.admin-thumb .admin-image__actions {
+  gap: 0.35rem;
+}
+
+.admin-thumb .admin-btn {
+  padding: 0.35rem 0.55rem;
+  font-size: 0.75rem;
+}
+
+.admin-progress {
+  position: relative;
+  height: 0.7rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.admin-progress span {
+  display: block;
+  height: 100%;
+  background: #0aa5a0;
+}
+
+.admin-progress em {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.65rem;
+  font-style: normal;
+  font-weight: 700;
+  color: #0b1f35;
 }
 
 .admin-image__actions {
@@ -678,5 +764,9 @@
   .admin-list__row {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .admin-thumbs {
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
   }
 }

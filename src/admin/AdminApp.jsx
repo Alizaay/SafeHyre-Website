@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
   CircleHelp,
@@ -17,6 +17,7 @@ import {
   LogIn,
 } from "lucide-react";
 import { DEFAULT_CONTENT, PAGE_DEFAULT_KEYS } from "../content/defaults.js";
+import { migrateContentMedia } from "../content/media.js";
 import { clone } from "../content/merge.js";
 import { normalizeContent } from "../content/normalize.js";
 import { useRouter } from "../site/router.jsx";
@@ -54,6 +55,8 @@ export default function AdminApp() {
   const [saved, setSaved] = useState(() => clone(DEFAULT_CONTENT));
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const pageId = path === "/admin" ? "" : path.replace("/admin/", "");
   const page = ADMIN_PAGES.find((item) => item.id === pageId);
@@ -164,6 +167,7 @@ export default function AdminApp() {
               type="button"
               className="admin-nav__link"
               onClick={async () => {
+                if (dirty && !window.confirm("You have unsaved changes. Sign out without saving?")) return;
                 await fetch("/api/logout", { method: "POST", credentials: "same-origin" });
                 setSession((prev) => ({ ...prev, signedIn: false }));
               }}
@@ -208,10 +212,19 @@ export default function AdminApp() {
                 <button
                   type="button"
                   className="admin-btn"
+                  disabled={saving}
                   onClick={async () => {
+                    if (savingRef.current) return;
                     setError("");
                     setNotice("");
                     const next = prepareContent(normalizeContent(content));
+                    const blank = blankRequiredField(page, next);
+                    if (blank) {
+                      setError(blank);
+                      return;
+                    }
+                    savingRef.current = true;
+                    setSaving(true);
                     try {
                       const response = await fetch("/api/content", {
                         method: "PUT",
@@ -229,10 +242,13 @@ export default function AdminApp() {
                       setNotice("Saved. Visitors will see these changes after they reload the website.");
                     } catch {
                       setError("The changes could not be saved.");
+                    } finally {
+                      savingRef.current = false;
+                      setSaving(false);
                     }
                   }}
                 >
-                  Save
+                  {saving ? "Saving…" : "Save"}
                 </button>
               </>
             ) : (
@@ -420,6 +436,21 @@ function LoginScreen({ session, onSignedIn }) {
   );
 }
 
+function blankRequiredField(page, content) {
+  const checks = {
+    home: content.home?.intro?.heading,
+    plans: content.plansPage?.heading,
+    software: content.software?.heading,
+    team: content.team?.heading,
+    blog: content.blog?.heading,
+    testimonials: content.testimonials?.heading,
+    faq: content.faq?.heading,
+    contact: content.contact?.heading,
+  };
+  if (!String(checks[page.id] || "").trim()) return "Add a heading before saving this page.";
+  return "";
+}
+
 function prepareContent(content) {
   const next = clone(content);
   next.blog.posts = (next.blog.posts || []).map((post, index) => {
@@ -440,5 +471,5 @@ function prepareContent(content) {
     ...pack,
     id: slugify(pack.id || pack.name) || `pack-${index + 1}`,
   }));
-  return next;
+  return migrateContentMedia(next, DEFAULT_CONTENT);
 }

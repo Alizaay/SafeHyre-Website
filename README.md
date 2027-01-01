@@ -81,7 +81,9 @@ Only the one configured admin can sign in. There is no sign-up or registration. 
 
 Website Admin edits eight sections only: Home, Plans, Software, Team, Blog, Testimonials, FAQ, and Contact. Header, footer, How it works, Roles, and Sectors stay on their built-in defaults. Organisation plans are shared, so a price or feature change appears on both the homepage and the Plans page. Home can also take an optional picture and key points. Those blocks stay hidden until they are filled in.
 
-Pictures are changed with Upload picture, Replace picture, and Remove picture. Lists use Add new, Edit, and Delete. Save publishes those changes. Phone photos are resized in the browser before upload. HEIC photos need to be exported as JPEG if the browser cannot convert them.
+Pictures are changed with Upload pictures, ordered thumbnails, Move up, Move down, and Remove. Each picture slot can take several files at once. Click a thumbnail to preview it with Back and Forward. Lists use Add new, Edit, and Delete. Save publishes those changes. Phone photos are resized in the browser before upload. HEIC photos need to be exported as JPEG if the browser cannot convert them.
+
+Each software screenshot card can also take demo videos in MP4, WebM, or MOV, up to 100 MB, plus an optional poster picture. Locally, videos are stored in `.data`. On Vercel they upload from the browser straight to the private Blob store, then play through `/api/media` with Range support so visitors can seek.
 
 Saved text and uploaded pictures are stored on the server, so every visitor sees the same published content. The public site keeps the built-in default content if storage or the API is unavailable.
 
@@ -146,4 +148,4 @@ Use the live software URL when it is ready. Until then, leave `VITE_SOFTWARE_URL
 
 ## Uploads
 
-The admin accepts JPEG, PNG, WebP, and GIF images up to 4 MB. Other files are rejected. Links are limited to `http`, `https`, `mailto`, `tel`, and site paths.
+The admin accepts JPEG, PNG, WebP, and GIF images up to 4 MB, and MP4, WebM, and MOV videos up to 100 MB. Other files are rejected. Links are limited to `http`, `https`, `mailto`, `tel`, and site paths.

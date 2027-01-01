@@ -45,7 +45,7 @@ function looksLikeHrefKey(key) {
 }
 
 function looksLikeImageKey(key) {
-  return /(?:src|image|portraitSrc)$/i.test(key);
+  return /(?:src|image|portraitSrc|poster)$/i.test(key);
 }
 
 export function sanitizeContent(input, depth = 0) {
