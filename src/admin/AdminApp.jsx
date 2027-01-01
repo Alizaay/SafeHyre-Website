@@ -55,6 +55,7 @@ export default function AdminApp() {
   const [saved, setSaved] = useState(() => clone(DEFAULT_CONTENT));
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const pageId = path === "/admin" ? "" : path.replace("/admin/", "");
   const page = ADMIN_PAGES.find((item) => item.id === pageId);
@@ -165,6 +166,7 @@ export default function AdminApp() {
               type="button"
               className="admin-nav__link"
               onClick={async () => {
+                if (dirty && !window.confirm("You have unsaved changes. Sign out without saving?")) return;
                 await fetch("/api/logout", { method: "POST", credentials: "same-origin" });
                 setSession((prev) => ({ ...prev, signedIn: false }));
               }}
@@ -209,10 +211,18 @@ export default function AdminApp() {
                 <button
                   type="button"
                   className="admin-btn"
+                  disabled={saving}
                   onClick={async () => {
+                    if (saving) return;
                     setError("");
                     setNotice("");
                     const next = prepareContent(normalizeContent(content));
+                    const blank = blankRequiredField(page, next);
+                    if (blank) {
+                      setError(blank);
+                      return;
+                    }
+                    setSaving(true);
                     try {
                       const response = await fetch("/api/content", {
                         method: "PUT",
@@ -230,10 +240,12 @@ export default function AdminApp() {
                       setNotice("Saved. Visitors will see these changes after they reload the website.");
                     } catch {
                       setError("The changes could not be saved.");
+                    } finally {
+                      setSaving(false);
                     }
                   }}
                 >
-                  Save
+                  {saving ? "Saving…" : "Save"}
                 </button>
               </>
             ) : (
@@ -419,6 +431,21 @@ function LoginScreen({ session, onSignedIn }) {
       </div>
     </div>
   );
+}
+
+function blankRequiredField(page, content) {
+  const checks = {
+    home: content.home?.intro?.heading,
+    plans: content.plansPage?.heading,
+    software: content.software?.heading,
+    team: content.team?.heading,
+    blog: content.blog?.heading,
+    testimonials: content.testimonials?.heading,
+    faq: content.faq?.heading,
+    contact: content.contact?.heading,
+  };
+  if (!String(checks[page.id] || "").trim()) return "Add a heading before saving this page.";
+  return "";
 }
 
 function prepareContent(content) {

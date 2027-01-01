@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { pauseOtherVideos } from "./mediaPlayback.js";
 import "./media-gallery.css";
 
 function pauseVideos(root) {
@@ -8,18 +9,42 @@ function pauseVideos(root) {
   });
 }
 
-function MediaView({ item, playing, lazy }) {
+function MediaView({ item, lazy, startAt = 0, hold = false }) {
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !startAt) return undefined;
+    const apply = () => {
+      if (Number.isFinite(startAt) && Math.abs(video.currentTime - startAt) > 0.05) {
+        video.currentTime = startAt;
+      }
+    };
+    if (video.readyState >= 1) apply();
+    else video.addEventListener("loadedmetadata", apply, { once: true });
+    return () => video.removeEventListener("loadedmetadata", apply);
+  }, [item?.src, startAt, hold]);
+
   if (!item) return null;
   if (item.type === "video") {
+    if (hold) {
+      return item.poster ? (
+        <img className="media-gallery__video" src={item.poster} alt="" />
+      ) : (
+        <div className="media-gallery__video media-gallery__video-hold" aria-hidden="true" />
+      );
+    }
     return (
       <video
+        ref={videoRef}
         className="media-gallery__video"
         src={item.src}
         poster={item.poster || undefined}
         controls
         playsInline
-        preload={lazy ? "metadata" : "auto"}
+        preload="auto"
         aria-label={item.alt || item.title || "Demo video"}
+        onPlay={(event) => pauseOtherVideos(event.currentTarget)}
       />
     );
   }
@@ -34,7 +59,7 @@ function MediaView({ item, playing, lazy }) {
   );
 }
 
-export function MediaLightbox({ items, index, open, onClose, onIndex, label = "Media viewer" }) {
+export function MediaLightbox({ items, index, open, onClose, onIndex, label = "Media viewer", startAt = 0 }) {
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
   const previousFocus = useRef(null);
@@ -45,6 +70,9 @@ export function MediaLightbox({ items, index, open, onClose, onIndex, label = "M
 
   useEffect(() => {
     if (!open) return undefined;
+    document.querySelectorAll("video").forEach((video) => {
+      if (!dialogRef.current?.contains(video)) video.pause();
+    });
     previousFocus.current = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -136,7 +164,7 @@ export function MediaLightbox({ items, index, open, onClose, onIndex, label = "M
               <ChevronLeft size={22} />
             </button>
           ) : null}
-          <MediaView item={item} lazy={false} />
+          <MediaView key={`lightbox-${item.src}-${index}`} item={item} lazy={false} startAt={startAt} />
           {many ? (
             <button type="button" className="media-gallery__arrow media-gallery__arrow--next" onClick={() => go(1)} aria-label="Forward">
               <ChevronRight size={22} />
@@ -160,6 +188,8 @@ export default function MediaGallery({
   const usable = (items || []).filter((item) => item?.src);
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
+  const [resumeAt, setResumeAt] = useState(0);
+  const [openedIndex, setOpenedIndex] = useState(0);
   const stageRef = useRef(null);
   const touchX = useRef(null);
   const many = usable.length > 1;
@@ -173,15 +203,54 @@ export default function MediaGallery({
     pauseVideos(stageRef.current);
   }, [index]);
 
+  useEffect(() => {
+    if (open) return undefined;
+    const pauseInline = () => pauseVideos(stageRef.current);
+    pauseInline();
+    const video = stageRef.current?.querySelector("video");
+    const stopAutoResume = () => pauseInline();
+    video?.addEventListener("play", stopAutoResume);
+    const timer = window.setTimeout(() => {
+      pauseInline();
+      video?.removeEventListener("play", stopAutoResume);
+    }, 250);
+    return () => {
+      video?.removeEventListener("play", stopAutoResume);
+      window.clearTimeout(timer);
+    };
+  }, [open, resumeAt]);
+
   if (!usable.length) return null;
 
   const go = (dir) => setIndex((value) => (value + dir + usable.length) % usable.length);
+
+  const openViewer = () => {
+    const video = stageRef.current?.querySelector("video");
+    if (video) {
+      setResumeAt(video.currentTime || 0);
+      video.pause();
+    } else {
+      setResumeAt(0);
+    }
+    pauseVideos(stageRef.current);
+    setOpenedIndex(index);
+    setOpen(true);
+  };
+
+  const closeViewer = () => {
+    const video = document.querySelector(".media-lightbox video");
+    if (video) {
+      video.pause();
+      setResumeAt(video.currentTime || 0);
+    }
+    setOpen(false);
+  };
 
   return (
     <div className={`media-gallery media-gallery--${variant}${className ? ` ${className}` : ""}`}>
       <div
         ref={stageRef}
-        className="media-gallery__stage"
+        className={`media-gallery__stage${current.type === "video" ? " is-video" : ""}`}
         onTouchStart={(event) => {
           touchX.current = event.changedTouches[0]?.clientX ?? null;
         }}
@@ -200,11 +269,11 @@ export default function MediaGallery({
         ) : null}
         {current.type === "video" ? (
           <div className="media-gallery__open media-gallery__open--video">
-            <MediaView item={current} lazy={lazy} />
+            <MediaView item={current} lazy={lazy} startAt={open ? 0 : resumeAt} hold={open} />
             <button
               type="button"
               className="media-gallery__expand"
-              onClick={() => setOpen(true)}
+              onClick={openViewer}
               aria-label={`Open ${current.alt || current.title || "video"} larger`}
             >
               Open larger
@@ -214,7 +283,7 @@ export default function MediaGallery({
           <button
             type="button"
             className="media-gallery__open"
-            onClick={() => setOpen(true)}
+            onClick={openViewer}
             aria-label={`Open ${current.alt || current.title || "picture"} larger`}
           >
             <MediaView item={current} lazy={lazy} />
@@ -259,8 +328,9 @@ export default function MediaGallery({
         index={index}
         open={open}
         label={label}
-        onClose={() => setOpen(false)}
+        onClose={closeViewer}
         onIndex={setIndex}
+        startAt={index === openedIndex ? resumeAt : 0}
       />
     </div>
   );

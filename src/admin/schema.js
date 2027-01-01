@@ -34,6 +34,26 @@ export const ADMIN_PAGES = [
           { type: "text", label: "Badge text", path: "hero.badge" },
           {
             type: "list",
+            label: "Floating chips",
+            path: "hero.cardChips",
+            addLabel: "Add a chip",
+            blank: { text: "", tone: "good" },
+            itemLabel: (item) => item.text,
+            fields: [
+              { type: "text", label: "Chip text", path: "text" },
+              {
+                type: "select",
+                label: "Chip style",
+                path: "tone",
+                options: [
+                  { value: "good", label: "Green" },
+                  { value: "plain", label: "Plain" },
+                ],
+              },
+            ],
+          },
+          {
+            type: "list",
             label: "Rows",
             path: "hero.fileRows",
             addLabel: "Add a row",
@@ -226,6 +246,8 @@ export const ADMIN_PAGES = [
             itemLabel: (item) => item.title,
             fields: [
               { type: "text", label: "Title", path: "title" },
+              { type: "text", label: "Date", path: "date" },
+              { type: "text", label: "Read time", path: "read" },
               { type: "textarea", label: "Summary", path: "summary" },
               { type: "images", label: "Cover pictures", path: "images", src: "image", alt: "imageAlt" },
               {
@@ -342,7 +364,16 @@ export const ADMIN_PAGES = [
             fields: [
               { type: "text", label: "Title", path: "title" },
               { type: "textarea", label: "Text", path: "text" },
-              { type: "text", label: "Card type: demo, sales, or support", path: "kind" },
+              {
+                type: "select",
+                label: "Card type",
+                path: "kind",
+                options: [
+                  { value: "demo", label: "Book a demo" },
+                  { value: "sales", label: "Sales email" },
+                  { value: "support", label: "Support email" },
+                ],
+              },
             ],
           },
           optionalPoints,

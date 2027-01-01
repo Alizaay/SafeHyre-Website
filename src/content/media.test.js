@@ -76,6 +76,13 @@ test("seeds the staff file card when older homepage content has no rows", () => 
   assert.equal(hero.cardTitle, "Recruitment overview");
 });
 
+test("fills missing hero chips and keeps an empty saved chip list", () => {
+  const seeded = migrateHeroCard({}, { cardChips: [{ text: "Ready to hire", tone: "good" }] });
+  assert.equal(seeded.cardChips[0].text, "Ready to hire");
+  const kept = migrateHeroCard({ cardChips: [] }, { cardChips: [{ text: "Ready to hire", tone: "good" }] });
+  assert.deepEqual(kept.cardChips, []);
+});
+
 test("migrates old content documents in place", () => {
   const content = migrateContentMedia({
     home: { hero: { portraitSrc: "/hero.webp", portraitAlt: "Hero" }, optionalImage: { src: "/opt.webp", alt: "Opt" } },

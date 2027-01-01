@@ -25,8 +25,10 @@
 
 .media-gallery__expand {
   position: absolute;
-  left: 0.7rem;
-  bottom: 0.7rem;
+  top: 0.7rem;
+  right: 0.7rem;
+  bottom: auto;
+  left: auto;
   z-index: 2;
   border: 0;
   border-radius: 999px;
@@ -48,6 +50,10 @@
 .media-gallery__video {
   aspect-ratio: 16 / 9;
   object-fit: contain;
+}
+
+.media-gallery__video-hold {
+  background: #0b1f35;
 }
 
 .media-gallery__arrow {
@@ -93,6 +99,14 @@
   color: #fff;
   font-size: 0.75rem;
   font-weight: 700;
+  pointer-events: none;
+}
+
+.media-gallery__stage.is-video .media-gallery__count {
+  top: 0.7rem;
+  right: auto;
+  bottom: auto;
+  left: 0.7rem;
 }
 
 .media-gallery__thumbs {

@@ -438,13 +438,16 @@
 
 .admin-thumbs {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
   gap: 0.75rem;
 }
 
 .admin-thumb {
   display: grid;
-  gap: 0.55rem;
-  padding: 0.7rem;
+  align-content: start;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.6rem;
   border: 1px solid var(--admin-border);
   border-radius: 10px;
   background: #fff;
@@ -453,7 +456,7 @@
 .admin-thumb__preview {
   display: block;
   width: 100%;
-  max-width: 16rem;
+  max-width: none;
   padding: 0;
   border: 0;
   background: #eaf8f7;
@@ -466,8 +469,28 @@
 .admin-thumb__preview video {
   display: block;
   width: 100%;
-  max-height: 10rem;
+  height: 7.5rem;
+  max-height: 7.5rem;
   object-fit: cover;
+}
+
+.admin-thumb .admin-field span {
+  font-size: 0.72rem;
+}
+
+.admin-thumb .admin-field input {
+  padding: 0.4rem 0.55rem;
+  font-size: 0.82rem;
+}
+
+.admin-thumb .admin-list__actions,
+.admin-thumb .admin-image__actions {
+  gap: 0.35rem;
+}
+
+.admin-thumb .admin-btn {
+  padding: 0.35rem 0.55rem;
+  font-size: 0.75rem;
 }
 
 .admin-progress {
@@ -741,5 +764,9 @@
   .admin-list__row {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .admin-thumbs {
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
   }
 }

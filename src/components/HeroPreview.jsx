@@ -51,6 +51,7 @@ export default function HeroPreview() {
     alt: hero.portraitAlt || "",
   };
   const activeIndex = reducedMotion ? 0 : Math.min(index, Math.max(portraits.length - 1, 0));
+  const chips = (hero.cardChips || []).filter((chip) => String(chip?.text || "").trim());
 
   useEffect(() => {
     setIndex(0);
@@ -111,7 +112,7 @@ export default function HeroPreview() {
   );
 
   return (
-    <section className="preview-hero" aria-label="SafeHyre recruitment overview preview">
+    <section className={`preview-hero${reducedMotion ? " is-reduced" : ""}`} aria-label="SafeHyre recruitment overview preview">
       <div className="preview-hero__inner">
         <div className="preview-hero__frame">
           {many ? (
@@ -145,34 +146,52 @@ export default function HeroPreview() {
           )}
           <div className="preview-hero__wash" aria-hidden="true" />
 
-          <article className="preview-card preview-card--file">
-            <div className="preview-card__bar">
-              <p className="preview-card__brand">
-                <BrandText value={hero.cardBrand || "SafeHyre"} />
-              </p>
-              <p className="preview-card__file-label">{hero.cardHeaderLabel || "Staff file"}</p>
-            </div>
-            <div className="preview-card__body">
-              <h1 className="preview-card__title">{hero.cardFileTitle || "Jordan P. · Residential support worker"}</h1>
-              <ul className="preview-card__rows">
-                {(hero.fileRows || []).map((item, index) => {
-                  const tone = item.tone === "attention" || item.tone === "info" ? item.tone : "good";
-                  return (
-                    <li key={`${item.label}-${index}`} className={`preview-card__row preview-card__row--${tone}`}>
-                      <span className="preview-card__icon" aria-hidden="true">
-                        {tone === "attention" ? "!" : tone === "info" ? "i" : "✓"}
-                      </span>
-                      <span className="preview-card__copy">
-                        <strong>{item.label}</strong>
-                        {item.note ? <small>{item.note}</small> : null}
-                      </span>
-                      <em>{item.status}</em>
-                    </li>
-                  );
-                })}
+          <div className="preview-hero__panel">
+            {chips.length ? (
+              <ul className="preview-hero__chips">
+                {chips.map((chip, chipIndex) => (
+                  <li
+                    key={`${chip.text}-${chipIndex}`}
+                    className={`preview-hero__chip preview-hero__chip--${chip.tone === "plain" ? "plain" : "good"}`}
+                  >
+                    {chip.text}
+                  </li>
+                ))}
               </ul>
-            </div>
-          </article>
+            ) : null}
+            <article className="preview-card preview-card--file">
+              <div className="preview-card__bar">
+                <p className="preview-card__brand">
+                  <BrandText value={hero.cardBrand || "SafeHyre"} />
+                </p>
+                <p className="preview-card__file-label">{hero.cardHeaderLabel || "Staff file"}</p>
+              </div>
+              <div className="preview-card__body">
+                <h1 className="preview-card__title">{hero.cardFileTitle || "Jordan P. · Residential support worker"}</h1>
+                <ul className="preview-card__rows">
+                  {(hero.fileRows || []).map((item, rowIndex) => {
+                    const tone = item.tone === "attention" || item.tone === "info" ? item.tone : "good";
+                    return (
+                      <li
+                        key={`${item.label}-${rowIndex}`}
+                        className={`preview-card__row preview-card__row--${tone}`}
+                        style={{ "--row": rowIndex }}
+                      >
+                        <span className="preview-card__icon" aria-hidden="true">
+                          {tone === "attention" ? "!" : tone === "info" ? "i" : "✓"}
+                        </span>
+                        <span className="preview-card__copy">
+                          <strong>{item.label}</strong>
+                          {item.note ? <small>{item.note}</small> : null}
+                        </span>
+                        <em>{item.status}</em>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </article>
+          </div>
 
           {hero.badge ? <p className="preview-hero__badge">{hero.badge}</p> : null}
         </div>

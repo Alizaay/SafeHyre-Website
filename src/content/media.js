@@ -96,7 +96,19 @@ export function migrateHeroCard(hero, fallback) {
       tone: FILE_TONES.has(row?.tone) ? row.tone : "good",
     }));
   }
+  if (!Array.isArray(hero.cardChips)) {
+    hero.cardChips = cloneChips(fallback?.cardChips);
+  } else {
+    hero.cardChips = cloneChips(hero.cardChips);
+  }
   return hero;
+}
+
+function cloneChips(chips) {
+  return (chips || []).map((chip) => ({
+    text: String(chip?.text || ""),
+    tone: chip?.tone === "plain" ? "plain" : "good",
+  }));
 }
 
 function cloneRows(rows) {

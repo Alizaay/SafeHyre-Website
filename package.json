@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test server/media-id.test.js server/range.test.js server/video.test.js src/content/media.test.js"
+    "test": "node --test server/media-id.test.js server/range.test.js server/video.test.js src/content/media.test.js src/components/mediaPlayback.test.js"
   },
   "dependencies": {
     "@vercel/blob": "^3.0.1",

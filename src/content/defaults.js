@@ -111,6 +111,10 @@ export const DEFAULT_CONTENT = {
         { label: "Right to work", status: "Verified" },
       ],
       badge: "Illustrative software preview",
+      cardChips: [
+        { text: "Ready to hire", tone: "good" },
+        { text: "Checks 12/12", tone: "plain" },
+      ],
     },
     intro: {
       kicker: "Built for UK regulated care",

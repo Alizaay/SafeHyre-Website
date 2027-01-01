@@ -389,7 +389,13 @@ function VideosField({ data, field, onChange }) {
           {videos.map((item, index) => (
             <article className="admin-thumb" key={`${item.src}-${index}`}>
               <button type="button" className="admin-thumb__preview" onClick={() => setPreview(index)} aria-label={`Preview video ${index + 1}`}>
-                {item.poster ? <img src={item.poster} alt="" /> : <video src={item.src} muted playsInline preload="metadata" />}
+                {preview != null ? (
+                  item.poster ? <img src={item.poster} alt="" /> : <span>Video</span>
+                ) : item.poster ? (
+                  <img src={item.poster} alt="" />
+                ) : (
+                  <video src={item.src} muted playsInline preload="metadata" />
+                )}
               </button>
               <label className="admin-field">
                 <span>Video title</span>
