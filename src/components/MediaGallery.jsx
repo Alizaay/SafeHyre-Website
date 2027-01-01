@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { pauseOtherVideos } from "./mediaPlayback.js";
+import { markUserPlayback, pauseOtherVideos, pauseVideosUnlessUserStarted } from "./mediaPlayback.js";
 import "./media-gallery.css";
 
 function pauseVideos(root) {
@@ -44,6 +44,12 @@ function MediaView({ item, lazy, startAt = 0, hold = false }) {
         playsInline
         preload="auto"
         aria-label={item.alt || item.title || "Demo video"}
+        onPointerDown={(event) => markUserPlayback(event.currentTarget)}
+        onKeyDown={(event) => {
+          if (event.key === " " || event.key === "Enter" || event.key === "k" || event.key === "K") {
+            markUserPlayback(event.currentTarget);
+          }
+        }}
         onPlay={(event) => pauseOtherVideos(event.currentTarget)}
       />
     );
@@ -68,6 +74,11 @@ export function MediaLightbox({ items, index, open, onClose, onIndex, label = "M
   const item = items[index];
   const many = items.length > 1;
 
+  const onCloseRef = useRef(onClose);
+  const onIndexRef = useRef(onIndex);
+  onCloseRef.current = onClose;
+  onIndexRef.current = onIndex;
+
   useEffect(() => {
     if (!open) return undefined;
     document.querySelectorAll("video").forEach((video) => {
@@ -81,17 +92,17 @@ export function MediaLightbox({ items, index, open, onClose, onIndex, label = "M
     const onKey = (event) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key === "ArrowLeft" && many) {
         event.preventDefault();
-        onIndex((index - 1 + items.length) % items.length);
+        onIndexRef.current((index - 1 + items.length) % items.length);
         return;
       }
       if (event.key === "ArrowRight" && many) {
         event.preventDefault();
-        onIndex((index + 1) % items.length);
+        onIndexRef.current((index + 1) % items.length);
         return;
       }
       if (event.key !== "Tab" || !dialogRef.current) return;
@@ -119,11 +130,11 @@ export function MediaLightbox({ items, index, open, onClose, onIndex, label = "M
         previousFocus.current.focus();
       }
     };
-  }, [open, index, items.length, many, onClose, onIndex]);
+  }, [open, index, items.length, many]);
 
   useEffect(() => {
     if (!open) return;
-    pauseVideos(dialogRef.current);
+    pauseVideosUnlessUserStarted(dialogRef.current);
   }, [index, open]);
 
   if (!open || !item) return null;
@@ -200,25 +211,30 @@ export default function MediaGallery({
   }, [usable.map((item) => item.src).join("|")]);
 
   useEffect(() => {
-    pauseVideos(stageRef.current);
+    pauseVideosUnlessUserStarted(stageRef.current);
   }, [index]);
 
   useEffect(() => {
     if (open) return undefined;
-    const pauseInline = () => pauseVideos(stageRef.current);
+    const pauseInline = () => pauseVideosUnlessUserStarted(stageRef.current);
     pauseInline();
     const video = stageRef.current?.querySelector("video");
     const stopAutoResume = () => pauseInline();
+    const noteGesture = () => markUserPlayback(video);
     video?.addEventListener("play", stopAutoResume);
+    video?.addEventListener("pointerdown", noteGesture);
+    video?.addEventListener("keydown", noteGesture);
     const timer = window.setTimeout(() => {
       pauseInline();
       video?.removeEventListener("play", stopAutoResume);
     }, 250);
     return () => {
       video?.removeEventListener("play", stopAutoResume);
+      video?.removeEventListener("pointerdown", noteGesture);
+      video?.removeEventListener("keydown", noteGesture);
       window.clearTimeout(timer);
     };
-  }, [open, resumeAt]);
+  }, [open, resumeAt, index]);
 
   if (!usable.length) return null;
 
