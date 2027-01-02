@@ -1,13 +1,7 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { markUserPlayback, pauseOtherVideos, pauseVideosUnlessUserStarted } from "./mediaPlayback.js";
+import { galleryItemKey, pauseOtherVideos, pauseVideos, pauseVideosExcept } from "./mediaPlayback.js";
 import "./media-gallery.css";
-
-function pauseVideos(root) {
-  root?.querySelectorAll("video").forEach((video) => {
-    video.pause();
-  });
-}
 
 function MediaView({ item, lazy, startAt = 0, hold = false }) {
   const videoRef = useRef(null);
@@ -42,14 +36,8 @@ function MediaView({ item, lazy, startAt = 0, hold = false }) {
         poster={item.poster || undefined}
         controls
         playsInline
-        preload="auto"
+        preload="metadata"
         aria-label={item.alt || item.title || "Demo video"}
-        onPointerDown={(event) => markUserPlayback(event.currentTarget)}
-        onKeyDown={(event) => {
-          if (event.key === " " || event.key === "Enter" || event.key === "k" || event.key === "K") {
-            markUserPlayback(event.currentTarget);
-          }
-        }}
         onPlay={(event) => pauseOtherVideos(event.currentTarget)}
       />
     );
@@ -81,9 +69,7 @@ export function MediaLightbox({ items, index, open, onClose, onIndex, label = "M
 
   useEffect(() => {
     if (!open) return undefined;
-    document.querySelectorAll("video").forEach((video) => {
-      if (!dialogRef.current?.contains(video)) video.pause();
-    });
+    pauseVideosExcept(dialogRef.current?.querySelector("video") || null);
     previousFocus.current = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -132,9 +118,10 @@ export function MediaLightbox({ items, index, open, onClose, onIndex, label = "M
     };
   }, [open, index, items.length, many]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
-    pauseVideosUnlessUserStarted(dialogRef.current);
+    const current = dialogRef.current?.querySelector("video") || null;
+    pauseVideosExcept(current);
   }, [index, open]);
 
   if (!open || !item) return null;
@@ -175,7 +162,7 @@ export function MediaLightbox({ items, index, open, onClose, onIndex, label = "M
               <ChevronLeft size={22} />
             </button>
           ) : null}
-          <MediaView key={`lightbox-${item.src}-${index}`} item={item} lazy={false} startAt={startAt} />
+          <MediaView key={galleryItemKey(item, index)} item={item} lazy={false} startAt={startAt} />
           {many ? (
             <button type="button" className="media-gallery__arrow media-gallery__arrow--next" onClick={() => go(1)} aria-label="Forward">
               <ChevronRight size={22} />
@@ -210,31 +197,15 @@ export default function MediaGallery({
     setIndex(0);
   }, [usable.map((item) => item.src).join("|")]);
 
-  useEffect(() => {
-    pauseVideosUnlessUserStarted(stageRef.current);
-  }, [index]);
+  useLayoutEffect(() => {
+    if (open) return;
+    const currentVideo = stageRef.current?.querySelector("video") || null;
+    pauseVideosExcept(currentVideo);
+  }, [index, open]);
 
-  useEffect(() => {
-    if (open) return undefined;
-    const pauseInline = () => pauseVideosUnlessUserStarted(stageRef.current);
-    pauseInline();
-    const video = stageRef.current?.querySelector("video");
-    const stopAutoResume = () => pauseInline();
-    const noteGesture = () => markUserPlayback(video);
-    video?.addEventListener("play", stopAutoResume);
-    video?.addEventListener("pointerdown", noteGesture);
-    video?.addEventListener("keydown", noteGesture);
-    const timer = window.setTimeout(() => {
-      pauseInline();
-      video?.removeEventListener("play", stopAutoResume);
-    }, 250);
-    return () => {
-      video?.removeEventListener("play", stopAutoResume);
-      video?.removeEventListener("pointerdown", noteGesture);
-      video?.removeEventListener("keydown", noteGesture);
-      window.clearTimeout(timer);
-    };
-  }, [open, resumeAt, index]);
+  useLayoutEffect(() => {
+    pauseVideos(stageRef.current);
+  }, [open]);
 
   if (!usable.length) return null;
 
@@ -285,7 +256,7 @@ export default function MediaGallery({
         ) : null}
         {current.type === "video" ? (
           <div className="media-gallery__open media-gallery__open--video">
-            <MediaView item={current} lazy={lazy} startAt={open ? 0 : resumeAt} hold={open} />
+            <MediaView key={galleryItemKey(current, index)} item={current} lazy={lazy} startAt={open ? 0 : resumeAt} hold={open} />
             <button
               type="button"
               className="media-gallery__expand"
@@ -302,7 +273,7 @@ export default function MediaGallery({
             onClick={openViewer}
             aria-label={`Open ${current.alt || current.title || "picture"} larger`}
           >
-            <MediaView item={current} lazy={lazy} />
+            <MediaView key={galleryItemKey(current, index)} item={current} lazy={lazy} />
           </button>
         )}
         {many ? (
@@ -320,7 +291,7 @@ export default function MediaGallery({
         <div className="media-gallery__thumbs" role="tablist" aria-label={label}>
           {usable.map((item, itemIndex) => (
             <button
-              key={`${item.src}-${itemIndex}`}
+              key={galleryItemKey(item, itemIndex)}
               type="button"
               role="tab"
               aria-selected={itemIndex === index}
